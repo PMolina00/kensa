@@ -1,0 +1,4 @@
+---
+tipo: home
+---
+# Inicio

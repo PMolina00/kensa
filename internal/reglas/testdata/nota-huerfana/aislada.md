@@ -1,0 +1,3 @@
+# Aislada
+
+Sin enlaces.

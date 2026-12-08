@@ -1,0 +1,4 @@
+---
+tipo: tarea
+---
+Texto.

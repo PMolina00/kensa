@@ -1,0 +1,4 @@
+---
+tipo: sistema
+---
+Texto.
