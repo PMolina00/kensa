@@ -1,63 +1,48 @@
 package reglas
 
-import (
-	"reflect"
-	"strings"
-	"testing"
-)
+import "testing"
 
-// avisosTF devuelve los avisos de tarea-formato de las notas bajo prefijo.
-func avisosTF(t *testing.T, prefijo string) []Aviso {
-	t.Helper()
-	var got []Aviso
-	for _, a := range revisarEjemplo(t, "tarea-formato", "tarea-formato") {
-		if strings.HasPrefix(a.Ruta, prefijo) {
-			got = append(got, a)
-		}
+func TestTareaFormato(t *testing.T) {
+	const (
+		id   = "tarea-formato"
+		ruta = "notas/n.md"
+	)
+	aviso := func(linea int, msg string) Aviso { return Aviso{id, ruta, linea, msg} }
+	casos := []struct {
+		nombre    string
+		contenido string
+		want      []Aviso
+	}{
+		{"complete", "# T\n\n- [ ] Comprar pan 📅 2026-11-25\n", nil},
+		{"no due date", "# T\n\n- [ ] Comprar pan\n", []Aviso{aviso(3, "task has no due date")}},
+		{"no text", "# T\n\n- [ ] 📅 2026-11-25\n", []Aviso{aviso(3, "task has no text")}},
+		{"wrong date format", "# T\n\n- [ ] Comprar pan 📅 25/11/2026\n",
+			[]Aviso{aviso(3, "invalid task date: 25/11/2026")}},
+		{"month 13 on a done task", "# T\n\n- [x] Hecho 📅 2026-13-01\n",
+			[]Aviso{aviso(3, "invalid task date: 2026-13-01")}},
+		{"February 30", "# T\n\n- [ ] Comprar pan 📅 2026-02-30\n",
+			[]Aviso{aviso(3, "invalid task date: 2026-02-30")}},
+		{"done without date", "# T\n\n- [x] Hecho\n", nil},
+		{"indented", "# T\n\n  - [ ] Comprar pan\n", []Aviso{aviso(3, "task has no due date")}},
+		{"inside code block", "# T\n\n```\n- [ ] Comprar pan\n```\n", nil},
+		{"after code block", "# T\n\n```\n- [ ] En código\n```\n- [ ] Comprar pan\n",
+			[]Aviso{aviso(6, "task has no due date")}},
+		{"plain list item", "# T\n\n- texto\n", nil},
+		{"line number counts frontmatter", "---\ntipo: nota\n---\n- [ ] Comprar pan\n",
+			[]Aviso{aviso(4, "task has no due date")}},
 	}
-	return got
-}
-
-func comprobarAvisosTF(t *testing.T, prefijo string, want []Aviso) {
-	t.Helper()
-	got := avisosTF(t, prefijo)
-	if len(got) == 0 && len(want) == 0 {
-		return
-	}
-	if !reflect.DeepEqual(got, want) {
-		t.Errorf("avisos = %+v\nquiero  %+v", got, want)
+	for _, c := range casos {
+		t.Run(c.nombre, func(t *testing.T) {
+			checkAvisos(t, revisarNotas(t, id, map[string]string{ruta: c.contenido}), c.want)
+		})
 	}
 }
 
-func TestTareaFormatoCA1(t *testing.T) {
-	comprobarAvisosTF(t, "ca1.md", []Aviso{
-		{"tarea-formato", "ca1.md", 4, "task has no due date"},
-		{"tarea-formato", "ca1.md", 5, "task has no text"},
-	})
-}
-
-func TestTareaFormatoCA2(t *testing.T) {
-	comprobarAvisosTF(t, "ca2.md", []Aviso{
-		{"tarea-formato", "ca2.md", 3, "invalid task date: 25/11/2026"},
-		{"tarea-formato", "ca2.md", 4, "invalid task date: 2026-13-01"},
-	})
-}
-
-func TestTareaFormatoCA3(t *testing.T) {
-	comprobarAvisosTF(t, "ca3.md", nil)
-}
-
-func TestTareaFormatoCA4(t *testing.T) {
-	comprobarAvisosTF(t, "ca4.md", []Aviso{
-		{"tarea-formato", "ca4.md", 3, "task has no due date"},
-		{"tarea-formato", "ca4.md", 8, "task has no due date"},
-	})
-}
-
-func TestTareaFormatoCA5(t *testing.T) {
-	for _, carpeta := range []string{"07 Archivo/", "08 Sistema/", "10 Fuentes/"} {
+func TestTareaFormatoExcludedFolders(t *testing.T) {
+	for _, carpeta := range []string{"07 Archivo", "08 Sistema", "10 Fuentes"} {
 		t.Run(carpeta, func(t *testing.T) {
-			comprobarAvisosTF(t, carpeta, nil)
+			got := revisarNotas(t, "tarea-formato", map[string]string{carpeta + "/n.md": "# T\n\n- [ ] Comprar pan\n"})
+			checkAvisos(t, got, nil)
 		})
 	}
 }

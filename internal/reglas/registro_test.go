@@ -5,21 +5,21 @@ import (
 	"testing"
 )
 
-func TestRegistrarRepetidoEntraEnPanico(t *testing.T) {
+func TestRegistrarDuplicateIDPanics(t *testing.T) {
 	defer func() {
 		if recover() == nil {
-			t.Error("esperaba pánico por id repetido")
+			t.Error("expected a panic for a duplicate rule id")
 		}
 	}()
 	Registrar(notaVacia{})
 }
 
-func TestTodasOrdenadas(t *testing.T) {
+func TestTodasSorted(t *testing.T) {
 	var ids []string
 	for _, r := range Todas() {
 		ids = append(ids, r.ID())
 	}
 	if len(ids) == 0 || !sort.StringsAreSorted(ids) {
-		t.Errorf("ids vacíos o sin ordenar: %v", ids)
+		t.Errorf("ids empty or unsorted: %v", ids)
 	}
 }

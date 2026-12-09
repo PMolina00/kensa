@@ -1,41 +1,53 @@
 package reglas
 
-import (
-	"reflect"
-	"testing"
-)
+import "testing"
 
-func comprobarFechaFormato(t *testing.T, carpeta string, want []Aviso) {
-	t.Helper()
-	got := revisarEjemplo(t, "fecha-formato", carpeta)
-	if !reflect.DeepEqual(got, want) {
-		t.Errorf("avisos = %+v\nquiero  %+v", got, want)
+func TestFechaFormato(t *testing.T) {
+	const id = "fecha-formato"
+	aviso := func(ruta string, linea int, prop, valor string) Aviso {
+		return Aviso{id, ruta, linea, prop + ": invalid date: " + valor}
 	}
-}
-
-// CA-1: fechas válidas o propiedades vacías → ninguno.
-func TestFechaFormatoValidas(t *testing.T) {
-	comprobarFechaFormato(t, "fecha-formato/validas", nil)
-}
-
-// CA-2: fechas inválidas → un aviso cada una, en su línea.
-func TestFechaFormatoInvalidas(t *testing.T) {
-	comprobarFechaFormato(t, "fecha-formato/invalidas", []Aviso{
-		{"fecha-formato", "malas.md", 3, "creada: invalid date: 2026-1-5"},
-		{"fecha-formato", "malas.md", 4, "fecha: invalid date: 20/11/2026"},
-		{"fecha-formato", "malas.md", 5, "inicio: invalid date: 2026-02-30"},
-	})
-}
-
-// CA-3: semana GGGG-Www.
-func TestFechaFormatoSemana(t *testing.T) {
-	comprobarFechaFormato(t, "fecha-formato/semana", []Aviso{
-		{"fecha-formato", "sin-w.md", 2, "semana: invalid date: 2026-47"},
-		{"fecha-formato", "w54.md", 2, "semana: invalid date: 2026-W54"},
-	})
-}
-
-// CA-4: propiedades fuera de la lista y fechas en el cuerpo → ninguno.
-func TestFechaFormatoIgnoradas(t *testing.T) {
-	comprobarFechaFormato(t, "fecha-formato/ignoradas", nil)
+	nota := func(frontmatter string) string {
+		return "---\n" + frontmatter + "---\n\nTexto.\n"
+	}
+	casos := []struct {
+		nombre string
+		notas  map[string]string
+		want   []Aviso
+	}{
+		{"valid or empty dates", map[string]string{
+			"completa.md": nota("creada: 2026-11-20\nfecha: 2026-11-20\ninicio: 2026-11-20\nfecha_limite: 2026-11-20\nactualizada: 2026-11-20\ncapturada: 2026-11-20\n"),
+			"vacias.md":   nota("creada:\nfecha:\ninicio:\nfecha_limite:\nactualizada:\ncapturada:\n"),
+			"comillas.md": nota("fecha: \"\"\n"),
+		}, nil},
+		{"invalid dates", map[string]string{
+			"malas.md": nota("creada: 2026-1-5\nfecha: 20/11/2026\ninicio: 2026-02-30\n"),
+		}, []Aviso{
+			aviso("malas.md", 2, "creada", "2026-1-5"),
+			aviso("malas.md", 3, "fecha", "20/11/2026"),
+			aviso("malas.md", 4, "inicio", "2026-02-30"),
+		}},
+		{"ISO week", map[string]string{
+			"ok.md":    nota("semana: 2026-W47\n"),
+			"sin-w.md": nota("semana: 2026-47\n"),
+			"w00.md":   nota("semana: 2026-W00\n"),
+			"w54.md":   nota("semana: 2026-W54\n"),
+		}, []Aviso{
+			aviso("sin-w.md", 2, "semana", "2026-47"),
+			aviso("w00.md", 2, "semana", "2026-W00"),
+			aviso("w54.md", 2, "semana", "2026-W54"),
+		}},
+		{"other properties and body text", map[string]string{
+			"otra.md": "---\nestado: 20/11/2026\n---\n\nEscrito el 2026-1-5.\n",
+		}, nil},
+		{"excluded folders", map[string]string{
+			"08 Sistema/nota.md": nota("creada: 2026-02-30\nsemana: 2026-47\n"),
+			"10 Fuentes/nota.md": nota("creada: 2026-02-30\nsemana: 2026-47\n"),
+		}, nil},
+	}
+	for _, c := range casos {
+		t.Run(c.nombre, func(t *testing.T) {
+			checkAvisos(t, revisarNotas(t, id, c.notas), c.want)
+		})
+	}
 }

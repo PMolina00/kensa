@@ -1,4 +1,0 @@
----
-estado: activo
----
-Cuerpo.

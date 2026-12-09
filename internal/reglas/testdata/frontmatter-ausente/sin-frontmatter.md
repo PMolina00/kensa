@@ -1,3 +1,0 @@
-# Sin frontmatter
-
-Cuerpo.

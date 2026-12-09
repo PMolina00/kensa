@@ -1,3 +1,0 @@
-# Vacío
-
-[[#seccion]]

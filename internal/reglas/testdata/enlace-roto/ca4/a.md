@@ -1,6 +1,0 @@
-# A
-## Sección
-[[#Sección]]
-```
-[[Inexistente]]
-```

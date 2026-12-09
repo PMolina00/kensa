@@ -1,3 +1,0 @@
-# Propia
-
-[[propia]]
