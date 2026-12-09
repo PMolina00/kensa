@@ -3,6 +3,7 @@
 package boveda
 
 import (
+	"errors"
 	"fmt"
 	"io/fs"
 	"os"
@@ -34,11 +35,16 @@ func Cargar(raiz string) (*Boveda, error) {
 		return nil, err
 	}
 	info, err := os.Stat(abs)
-	if err != nil {
-		return nil, err
+	switch {
+	case errors.Is(err, fs.ErrNotExist):
+		return nil, fmt.Errorf("cannot read vault \"%s\": path does not exist", raiz)
+	case errors.Is(err, fs.ErrPermission):
+		return nil, fmt.Errorf("cannot read vault \"%s\": permission denied", raiz)
+	case err != nil:
+		return nil, fmt.Errorf("cannot read vault \"%s\": %w", raiz, err)
 	}
 	if !info.IsDir() {
-		return nil, fmt.Errorf("%s is not a directory", raiz)
+		return nil, fmt.Errorf("cannot read vault \"%s\": not a directory", raiz)
 	}
 	b := &Boveda{Raiz: abs, Indice: map[string][]*Nota{}}
 	err = filepath.WalkDir(abs, func(p string, d fs.DirEntry, err error) error {
@@ -70,7 +76,7 @@ func Cargar(raiz string) (*Boveda, error) {
 		return nil
 	})
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("reading vault \"%s\": %w", raiz, err)
 	}
 	sort.Slice(b.Notas, func(i, j int) bool { return b.Notas[i].Ruta < b.Notas[j].Ruta })
 	sort.Strings(b.Adjuntos)
