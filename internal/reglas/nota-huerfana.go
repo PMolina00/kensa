@@ -36,7 +36,7 @@ func (r notaHuerfana) Revisar(b *boveda.Boveda) []Aviso {
 	}
 	var avisos []Aviso
 	for _, n := range b.Notas {
-		if conectada[n] || exentaHuerfana(n) {
+		if conectada[n] || exentaHuerfana(n) || vacia(n) { // empty notes: see nota-vacia
 			continue
 		}
 		avisos = append(avisos, Aviso{r.ID(), n.Ruta, 1, "orphan note: links to no existing note and has no incoming links"})

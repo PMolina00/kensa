@@ -16,6 +16,11 @@ func TestEnlaceRoto(t *testing.T) {
 			"10 Fuentes/Libro.md": target,
 			"origen.md":           "# Origen\n[[Nota]]\n[[Nota|alias]]\n[[Nota#Encabezado]]\n[[01 Proyectos/X]]\n[[Libro]]\n",
 		}, nil},
+		// Obsidian trims whitespace inside a wikilink.
+		{"whitespace inside link", map[string]string{
+			"Nota.md":   target,
+			"origen.md": "# Origen\n[[Nota ]]\n[[ Nota]]\n[[Nota\t]]\n[[Nota #Enc]]\n[[Nota |alias]]\n[[Nota\u00a0]]\n",
+		}, nil},
 		{"missing note", map[string]string{
 			"uno.md": "# Uno\n\n[[Inexistente]]\n",
 			"dos.md": "# Dos\n\n[[A]] y [[B]]\n",

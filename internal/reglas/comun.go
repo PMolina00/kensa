@@ -22,3 +22,10 @@ func lineaPropiedad(n *boveda.Nota, prop string) int {
 	}
 	return 1
 }
+
+// vacia reports whether a note has neither frontmatter nor body. The
+// nota-vacia rule reports it, so rules that would only restate the same
+// problem (frontmatter-ausente, nota-huerfana) skip it.
+func vacia(n *boveda.Nota) bool {
+	return !n.TieneFrontmatter && strings.TrimSpace(n.Cuerpo) == ""
+}

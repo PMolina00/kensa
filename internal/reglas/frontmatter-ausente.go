@@ -15,7 +15,7 @@ func (frontmatterAusente) Descripcion() string {
 func (r frontmatterAusente) Revisar(b *boveda.Boveda) []Aviso {
 	var avisos []Aviso
 	for _, n := range b.Notas {
-		if excluida(n) {
+		if excluida(n) || vacia(n) { // an empty note is reported by nota-vacia only
 			continue
 		}
 		switch {
