@@ -2,6 +2,12 @@
 
 [Leer en español](README.es.md)
 
+[![CI](https://github.com/PMolina00/kensa/actions/workflows/ci.yml/badge.svg)](https://github.com/PMolina00/kensa/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/PMolina00/kensa)](https://github.com/PMolina00/kensa/releases/latest)
+[![License: MIT](https://img.shields.io/github/license/PMolina00/kensa)](LICENSE)
+[![Go version](https://img.shields.io/github/go-mod/go-version/PMolina00/kensa)](go.mod)
+[![Go Reference](https://pkg.go.dev/badge/github.com/PMolina00/kensa.svg)](https://pkg.go.dev/github.com/PMolina00/kensa)
+
 A **read-only** command-line linter for an Obsidian vault (a folder of `.md` notes with YAML frontmatter and `[[wikilinks]]`). It lists warnings about frontmatter, broken links, orphan notes, note names, duplicate names, dates and tasks, and never modifies the vault.
 
 ![kensa running against the demo vault](docs/demo.gif)
@@ -10,7 +16,9 @@ A **read-only** command-line linter for an Obsidian vault (a folder of `.md` not
 
 ## Install
 
-Requires Go 1.26 or newer.
+**Prebuilt binaries** (Linux, macOS and Windows, amd64 and arm64): download the archive for your platform from the [releases page](https://github.com/PMolina00/kensa/releases/latest), extract it and put `kensa` (or `kensa.exe`) on your `PATH`. Every release ships a `SHA256SUMS` file; to verify, run `sha256sum -c --ignore-missing SHA256SUMS` in the download folder.
+
+**With Go** (1.26 or newer):
 
 ```
 go install github.com/PMolina00/kensa/cmd/kensa@latest

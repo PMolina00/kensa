@@ -1,0 +1,35 @@
+name: Bug report
+description: kensa crashes, reports a wrong warning, or misses one
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please use a small fictitious vault. Never paste content from a real vault. Security problems go through private vulnerability reporting, not here.
+  - type: input
+    id: version
+    attributes:
+      label: kensa version
+      description: Output of `kensa --version`.
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: OS and architecture
+      placeholder: e.g. linux/amd64
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: Command and minimal reproduction
+      description: The exact command line and the smallest fictitious notes that trigger the problem.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual behaviour
+    validations:
+      required: true

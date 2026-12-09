@@ -2,6 +2,12 @@
 
 [Read in English](README.md)
 
+[![CI](https://github.com/PMolina00/kensa/actions/workflows/ci.yml/badge.svg)](https://github.com/PMolina00/kensa/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/PMolina00/kensa)](https://github.com/PMolina00/kensa/releases/latest)
+[![License: MIT](https://img.shields.io/github/license/PMolina00/kensa)](LICENSE)
+[![Go version](https://img.shields.io/github/go-mod/go-version/PMolina00/kensa)](go.mod)
+[![Go Reference](https://pkg.go.dev/badge/github.com/PMolina00/kensa.svg)](https://pkg.go.dev/github.com/PMolina00/kensa)
+
 Linter de línea de órdenes y **solo lectura** para una bóveda de Obsidian (una carpeta de notas `.md` con frontmatter YAML y `[[wikilinks]]`). Lista avisos sobre frontmatter, enlaces rotos, notas huérfanas, nombres de nota, nombres duplicados, fechas y tareas, y nunca modifica la bóveda.
 
 ![kensa ejecutándose sobre la bóveda de ejemplo](docs/demo.gif)
@@ -10,7 +16,9 @@ Linter de línea de órdenes y **solo lectura** para una bóveda de Obsidian (un
 
 ## Instalación
 
-Requiere Go 1.26 o posterior.
+**Binarios precompilados** (Linux, macOS y Windows, amd64 y arm64): descarga el archivo de tu plataforma desde la [página de releases](https://github.com/PMolina00/kensa/releases/latest), descomprímelo y coloca `kensa` (o `kensa.exe`) en tu `PATH`. Cada release incluye un fichero `SHA256SUMS`; para verificar, `sha256sum -c --ignore-missing SHA256SUMS` en la carpeta de descarga.
+
+**Con Go** (1.26 o posterior):
 
 ```
 go install github.com/PMolina00/kensa/cmd/kensa@latest

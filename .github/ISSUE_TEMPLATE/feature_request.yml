@@ -1,0 +1,21 @@
+name: Feature request
+description: Propose a new rule or option
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        kensa is intentionally small and checks one fixed vault layout. Open an issue before writing a new rule (see CONTRIBUTING.md and docs/writing-rules.md).
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behaviour
+      description: For a rule, give the id, what it checks and one fictitious example note.
+    validations:
+      required: true
