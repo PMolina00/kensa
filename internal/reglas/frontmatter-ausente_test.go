@@ -14,7 +14,9 @@ func TestFrontmatterAusente(t *testing.T) {
 		want   []Aviso
 	}{
 		{"no frontmatter", "# Title\n\nbody\n", []Aviso{{id, "n.md", 1, msgMissing}}},
-		{"empty note", "", []Aviso{{id, "n.md", 1, msgMissing}}},
+		// An empty note is reported by nota-vacia only, not twice.
+		{"empty note", "", nil},
+		{"blank note", "\n  \n", nil},
 		{"unclosed", "---\ntitulo: Ejemplo\n\nbody\n", []Aviso{{id, "n.md", 1, msgInvalid}}},
 		{"invalid YAML", "---\ntitulo: [unclosed\n---\nbody\n", []Aviso{{id, "n.md", 1, msgInvalid}}},
 		{"valid", "---\ntitulo: Ejemplo\n---\nbody\n", nil},

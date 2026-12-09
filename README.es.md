@@ -6,7 +6,7 @@ Linter de línea de órdenes y **solo lectura** para una bóveda de Obsidian (un
 
 ![kensa ejecutándose sobre la bóveda de ejemplo](docs/demo.gif)
 
-> **kensa comprueba una organización de bóveda concreta: la de su autor.** Los nombres de carpeta (`08 Sistema`, `10 Fuentes`, ...), los tipos de nota (`tipo: proyecto`, `tarea`, `diaria`, ...), las propiedades obligatorias por tipo y los valores de `estado` permitidos están fijados en el código. Todos se enumeran en [`docs/vault-conventions.md`](docs/vault-conventions.md) (en inglés). En una bóveda organizada de otra forma, varias reglas darán avisos que no te aplican; `--regla` ejecuta solo las reglas que elijas. Los mensajes de aviso están en inglés.
+> **kensa comprueba una organización de bóveda concreta: la de su autor.** Los nombres de carpeta (`08 Sistema`, `10 Fuentes`, ...), los tipos de nota (`tipo: proyecto`, `tarea`, `diaria`, ...), las propiedades obligatorias por tipo y los valores de `estado` permitidos están fijados en el código. Todos se enumeran en [`docs/vault-conventions.md`](docs/vault-conventions.md) (en inglés). En una bóveda organizada de otra forma, varias reglas darán avisos que no te aplican; `--rule` ejecuta solo las reglas que elijas. Los mensajes de aviso están en inglés.
 
 ## Instalación
 
@@ -46,15 +46,18 @@ Total: 7 warnings
 Sintaxis completa:
 
 ```
-kensa [--formato texto|json] [--regla id[,id...]] [--carpeta prefix]... [--resumen] <vault-path>
+kensa [--format text|json] [--rule id[,id...]] [--folder prefix]... [--summary] <vault-path>
+kensa --help | --version
 ```
 
-- `--formato`: `texto` (por defecto) o `json`.
-- `--regla`: ejecuta solo los ids de regla indicados (por defecto, todas).
-- `--carpeta`: repetible. Deja solo los avisos cuya ruta empieza por alguno de los prefijos (literal, sin distinguir mayúsculas, `/` como separador; varias banderas se suman). Un prefijo que no existe no da avisos. Escribe `01 Proyectos/` con la barra final para ceñirte a esa carpeta.
-- `--resumen`: muestra el número de avisos por regla en vez de la lista; con `--formato json` la salida es `{"reglas": {"<id>": n}, "total": n}`.
+Cada opción tiene un nombre en inglés y el nombre original en español; se comportan igual y ambos son estables (`--formato`, `--regla`, `--carpeta`, `--resumen`). `kensa --help` muestra todo esto.
 
-La salida de texto es `ruta:línea: [regla] mensaje`, ordenada por ruta, línea y regla, seguida de `Total: N warnings`. La salida JSON es un arreglo de objetos `{"regla", "ruta", "linea", "mensaje"}`. Las carpetas ocultas (nombre que empieza por punto, como `.obsidian` o `.git`) nunca se recorren.
+- `--format` (`--formato`): `text` (por defecto; también se acepta `texto`) o `json`.
+- `--rule` (`--regla`): ejecuta solo los ids de regla indicados (por defecto, todas).
+- `--folder` (`--carpeta`): repetible. Deja solo los avisos cuya ruta empieza por alguno de los prefijos (literal, sin distinguir mayúsculas, `/` como separador; varias banderas se suman). Un prefijo que no existe no da avisos. Escribe `01 Proyectos/` con la barra final para ceñirte a esa carpeta.
+- `--summary` (`--resumen`): muestra el número de avisos por regla en vez de la lista; con `--format json` la salida es `{"reglas": {"<id>": n}, "total": n}`.
+
+La salida de texto es `ruta:línea: [regla] mensaje`, ordenada por ruta, línea y regla, seguida de `Total: N warnings` (`Total: 1 warning` si es uno). La salida JSON es un arreglo de objetos `{"regla", "ruta", "linea", "mensaje"}`. **Los nombres de campo JSON, los ids de regla y los nombres de paquetes e identificadores de Go están en español** y son estables; solo las opciones de la línea de órdenes tienen alias en inglés. Las carpetas ocultas (nombre que empieza por punto, como `.obsidian` o `.git`) nunca se recorren.
 
 ### Códigos de salida
 
@@ -62,7 +65,9 @@ La salida de texto es `ruta:línea: [regla] mensaje`, ordenada por ruta, línea 
 |---|---|
 | `0` | sin avisos |
 | `1` | con avisos |
-| `2` | error de uso o de lectura |
+| `2` | error de uso o de lectura (incluye una ruta de bóveda que no existe o no es una carpeta) |
+
+Una nota vacía (sin frontmatter ni cuerpo) solo la reporta `nota-vacia`; `frontmatter-ausente` y `nota-huerfana` la omiten para no listar el mismo problema tres veces.
 
 ### Reglas
 

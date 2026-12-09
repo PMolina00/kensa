@@ -35,8 +35,16 @@ func Texto(w io.Writer, avisos []reglas.Aviso) error {
 			return err
 		}
 	}
-	_, err := fmt.Fprintf(w, "Total: %d warnings\n", len(avisos))
+	_, err := io.WriteString(w, total(len(avisos)))
 	return err
+}
+
+// total formats the closing line with the right singular or plural.
+func total(n int) string {
+	if n == 1 {
+		return "Total: 1 warning\n"
+	}
+	return fmt.Sprintf("Total: %d warnings\n", n)
 }
 
 func contar(avisos []reglas.Aviso) map[string]int {
@@ -66,7 +74,7 @@ func ResumenTexto(w io.Writer, avisos []reglas.Aviso) error {
 			return err
 		}
 	}
-	_, err := fmt.Fprintf(w, "Total: %d warnings\n", len(avisos))
+	_, err := io.WriteString(w, total(len(avisos)))
 	return err
 }
 

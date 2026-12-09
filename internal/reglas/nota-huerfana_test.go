@@ -24,6 +24,8 @@ func TestNotaHuerfana(t *testing.T) {
 		}, nil},
 		{"link to itself", map[string]string{"a.md": "# A\n\n[[a]]\n"}, []Aviso{orphan("a.md")}},
 		{"link to own heading", map[string]string{"a.md": "# A\n\n[[#seccion]]\n"}, []Aviso{orphan("a.md")}},
+		// An empty note is reported by nota-vacia only.
+		{"empty note", map[string]string{"a.md": ""}, nil},
 		{"inbox folder", map[string]string{"00 Inbox/a.md": "# A\n"}, nil},
 		{"journal folder", map[string]string{"06 Diario/a.md": "# A\n"}, nil},
 		{"archive folder", map[string]string{"07 Archivo/a.md": "# A\n"}, nil},

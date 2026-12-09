@@ -73,4 +73,5 @@ Other types (including `estudio`) are not checked. Values are compared exactly (
 
 - Wikilinks are resolved by note name: leading folders and the `.md` extension are ignored.
 - A target with a known attachment extension (`.png`, `.pdf`, `.mp3`, ...) is reported as a missing attachment instead of a missing note.
+- An empty note (no frontmatter, no body) is reported by `nota-vacia` only; `frontmatter-ausente` and `nota-huerfana` skip it.
 - Every note should link to at least one existing note or receive a link (`nota-huerfana`). Notes of type `home`, `sistema`, `diaria` and `semanal` are exempt.

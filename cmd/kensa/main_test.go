@@ -156,7 +156,7 @@ func TestExitCodes(t *testing.T) {
 		// --regla keeps the case independent of the rules added over time.
 		{"no warnings", []string{"--regla", "nota-vacia", limpia}, 0, "Total: 0 warnings"},
 		{"warnings", []string{minima}, 1, "vacia.md:1: [nota-vacia]"},
-		{"selected rule", []string{"--regla", "nota-vacia", minima}, 1, "Total: 1 warnings"},
+		{"selected rule", []string{"--regla", "nota-vacia", minima}, 1, "Total: 1 warning\n"},
 		{"json", []string{"--formato", "json", minima}, 1, `"regla": "nota-vacia"`},
 		{"summary json, all rules", []string{"--resumen", "--formato", "json", minima}, 1, `"reglas"`},
 		{"unknown rule", []string{"--regla", "zzz", minima}, 2, ""},
@@ -174,5 +174,91 @@ func TestExitCodes(t *testing.T) {
 				t.Errorf("output %q does not contain %q", out, c.salida)
 			}
 		})
+	}
+}
+
+func TestHelpAndVersion(t *testing.T) {
+	for _, flagName := range []string{"-h", "--help"} {
+		codigo, out, errw := correr(flagName)
+		if codigo != 0 || errw != "" {
+			t.Errorf("%s: code %d, stderr %q; want 0 and empty", flagName, codigo, errw)
+		}
+		for _, want := range []string{"usage:", "--format", "--formato", "--rule", "--regla", "--folder", "--carpeta", "--summary", "--resumen", "--version", "Exit codes", "Spanish"} {
+			if !strings.Contains(out, want) {
+				t.Errorf("%s: help does not mention %q", flagName, want)
+			}
+		}
+	}
+	codigo, out, _ := correr("--version")
+	if codigo != 0 || !strings.HasPrefix(out, "kensa ") {
+		t.Errorf("--version: code %d, output %q", codigo, out)
+	}
+}
+
+func TestEnglishAliasesBehaveLikeSpanishFlags(t *testing.T) {
+	dir := emptyNotesVault(t)
+	pares := [][2][]string{
+		{{"--format", "json", dir}, {"--formato", "json", dir}},
+		{{"--format", "text", dir}, {"--formato", "texto", dir}},
+		{{"--format=text", dir}, {"--formato=texto", dir}},
+		{{"--rule", "nota-vacia", dir}, {"--regla", "nota-vacia", dir}},
+		{{"--folder", "01 Proyectos", "--summary", dir}, {"--carpeta", "01 Proyectos", "--resumen", dir}},
+		{{"--folder", "01 Proyectos", "--folder", "02 Áreas", "--format", "json", "--summary", "--rule", "nota-vacia", dir},
+			{"--carpeta", "01 Proyectos", "--carpeta", "02 Áreas", "--formato", "json", "--resumen", "--regla", "nota-vacia", dir}},
+	}
+	for _, p := range pares {
+		c1, o1, _ := correr(p[0]...)
+		c2, o2, _ := correr(p[1]...)
+		if c1 != c2 || o1 != o2 {
+			t.Errorf("%v differs from %v:\n%d %q\n%d %q", p[0], p[1], c1, o1, c2, o2)
+		}
+		if o1 == "" {
+			t.Errorf("%v produced no output", p[0])
+		}
+	}
+	if codigo, _, _ := correr("--format", "xml", dir); codigo != 2 {
+		t.Errorf("--format xml: code %d, want 2", codigo)
+	}
+}
+
+func TestUsageErrorMentionsHelp(t *testing.T) {
+	codigo, out, errw := correr("--nope")
+	if codigo != 2 || out != "" || !strings.Contains(errw, "--help") {
+		t.Errorf("code %d, stdout %q, stderr %q", codigo, out, errw)
+	}
+}
+
+func TestSingularWarning(t *testing.T) {
+	dir := tempVault(t, map[string]string{"a.md": ""})
+	_, out, _ := correr("--regla", "nota-vacia", dir)
+	if !strings.HasSuffix(out, "Total: 1 warning\n") {
+		t.Errorf("output %q", out)
+	}
+}
+
+func TestEmptyNoteIsReportedOnce(t *testing.T) {
+	dir := tempVault(t, map[string]string{"a.md": ""})
+	_, out, _ := correr(dir)
+	if strings.Count(out, "[") != 1 || !strings.Contains(out, "[nota-vacia]") {
+		t.Errorf("expected only nota-vacia, got %q", out)
+	}
+}
+
+func TestBadVaultPath(t *testing.T) {
+	dir := tempVault(t, map[string]string{"a.md": "x"})
+	faltante := filepath.Join(dir, "no-existe")
+	fichero := filepath.Join(dir, "a.md")
+	casos := []struct{ ruta, want string }{
+		{faltante, "does not exist"},
+		{fichero, "not a directory"},
+	}
+	for _, c := range casos {
+		codigo, out, errw := correr(c.ruta)
+		if codigo != 2 || out != "" {
+			t.Errorf("%s: code %d, stdout %q", c.ruta, codigo, out)
+		}
+		if !strings.Contains(errw, c.ruta) || !strings.Contains(errw, c.want) || strings.Contains(errw, "GetFileAttributesEx") {
+			t.Errorf("%s: stderr %q", c.ruta, errw)
+		}
 	}
 }

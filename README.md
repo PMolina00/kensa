@@ -6,7 +6,7 @@ A **read-only** command-line linter for an Obsidian vault (a folder of `.md` not
 
 ![kensa running against the demo vault](docs/demo.gif)
 
-> **kensa checks one specific vault layout: its author's.** Folder names (`08 Sistema`, `10 Fuentes`, ...), note types (`tipo: proyecto`, `tarea`, `diaria`, ...), required properties per type and allowed `estado` values are hard-coded, and they are in Spanish because that vault is. All of them are listed in [`docs/vault-conventions.md`](docs/vault-conventions.md). On a vault organized differently, several rules will report warnings that do not apply to you; `--regla` runs only the rules you choose. Warning messages are in English.
+> **kensa checks one specific vault layout: its author's.** Folder names (`08 Sistema`, `10 Fuentes`, ...), note types (`tipo: proyecto`, `tarea`, `diaria`, ...), required properties per type and allowed `estado` values are hard-coded, and they are in Spanish because that vault is. All of them are listed in [`docs/vault-conventions.md`](docs/vault-conventions.md). On a vault organized differently, several rules will report warnings that do not apply to you; `--rule` runs only the rules you choose. Warning messages are in English.
 
 ## Install
 
@@ -43,18 +43,21 @@ kensa examples/vault
 Total: 7 warnings
 ```
 
-Full syntax (flag names and values are Spanish and stable):
+Full syntax:
 
 ```
-kensa [--formato texto|json] [--regla id[,id...]] [--carpeta prefix]... [--resumen] <vault-path>
+kensa [--format text|json] [--rule id[,id...]] [--folder prefix]... [--summary] <vault-path>
+kensa --help | --version
 ```
 
-- `--formato`: output format, `texto` (text, default) or `json`.
-- `--regla`: only run the given rule ids (default: all).
-- `--carpeta`: repeatable. Keeps only warnings whose path starts with one of the prefixes (literal, case-insensitive, `/` as separator; several flags are a union). A prefix that does not exist yields no warnings. Write `01 Proyectos/` with the trailing slash to match that exact folder.
-- `--resumen`: prints the number of warnings per rule instead of the list; with `--formato json` the output is `{"reglas": {"<id>": n}, "total": n}`.
+Every option has an English name and the original Spanish name; both behave identically and both are stable (`--formato`, `--regla`, `--carpeta`, `--resumen`). `kensa --help` prints all of this.
 
-Text output is `path:line: [rule] message`, sorted by path, line and rule, followed by `Total: N warnings`. JSON output is an array of `{"regla", "ruta", "linea", "mensaje"}` objects (rule, path, line, message). Hidden folders (any name starting with a dot, such as `.obsidian` or `.git`) are never scanned.
+- `--format` (`--formato`): output format, `text` (default; `texto` is accepted too) or `json`.
+- `--rule` (`--regla`): only run the given rule ids (default: all).
+- `--folder` (`--carpeta`): repeatable. Keeps only warnings whose path starts with one of the prefixes (literal, case-insensitive, `/` as separator; several flags are a union). A prefix that does not exist yields no warnings. Write `01 Proyectos/` with the trailing slash to match that exact folder.
+- `--summary` (`--resumen`): prints the number of warnings per rule instead of the list; with `--format json` the output is `{"reglas": {"<id>": n}, "total": n}`.
+
+Text output is `path:line: [rule] message`, sorted by path, line and rule, followed by `Total: N warnings` (`Total: 1 warning` for one). JSON output is an array of `{"regla", "ruta", "linea", "mensaje"}` objects (rule, path, line, message). **JSON field names, rule ids and the Go package and identifier names are Spanish** and stable; only the CLI flags have English aliases. Hidden folders (any name starting with a dot, such as `.obsidian` or `.git`) are never scanned.
 
 ### Exit codes
 
@@ -62,7 +65,9 @@ Text output is `path:line: [rule] message`, sorted by path, line and rule, follo
 |---|---|
 | `0` | no warnings |
 | `1` | warnings found |
-| `2` | usage or read error |
+| `2` | usage or read error (including a vault path that does not exist or is not a folder) |
+
+An empty note (no frontmatter, no body) is reported only by `nota-vacia`; `frontmatter-ausente` and `nota-huerfana` skip it so the same problem is not listed three times.
 
 ### Rules
 
