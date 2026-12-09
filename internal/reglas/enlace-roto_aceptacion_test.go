@@ -72,9 +72,9 @@ func TestEnlaceRotoCA2NotaInexistente(t *testing.T) {
 		"dos.md": "# Dos\n\n[[A]] y [[B]]\n",
 	})
 	want := []Aviso{
-		{"enlace-roto", "dos.md", 3, "enlace a nota inexistente: A"},
-		{"enlace-roto", "dos.md", 3, "enlace a nota inexistente: B"},
-		{"enlace-roto", "uno.md", 3, "enlace a nota inexistente: Inexistente"},
+		{"enlace-roto", "dos.md", 3, "link to missing note: A"},
+		{"enlace-roto", "dos.md", 3, "link to missing note: B"},
+		{"enlace-roto", "uno.md", 3, "link to missing note: Inexistente"},
 	}
 	comparaAvisos(t, got, want)
 }
@@ -86,8 +86,8 @@ func TestEnlaceRotoCA3Adjuntos(t *testing.T) {
 		"mal.md":   "# Mal\n![[otra.png]]\n[[doc.pdf]]\n",
 	})
 	want := []Aviso{
-		{"enlace-roto", "mal.md", 2, "adjunto inexistente: otra.png"},
-		{"enlace-roto", "mal.md", 3, "adjunto inexistente: doc.pdf"},
+		{"enlace-roto", "mal.md", 2, "missing attachment: otra.png"},
+		{"enlace-roto", "mal.md", 3, "missing attachment: doc.pdf"},
 	}
 	comparaAvisos(t, got, want)
 }

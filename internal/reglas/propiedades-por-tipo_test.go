@@ -6,7 +6,7 @@ import (
 )
 
 func avisoFalta(ruta, prop, tipo string) Aviso {
-	return Aviso{"propiedades-por-tipo", ruta, 1, "falta la propiedad " + prop + " (tipo " + tipo + ")"}
+	return Aviso{"propiedades-por-tipo", ruta, 1, "missing property " + prop + " (tipo " + tipo + ")"}
 }
 
 // Límites no cubiertos por la aceptación: varios avisos de una nota salen

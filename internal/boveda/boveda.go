@@ -1,5 +1,5 @@
-// Paquete boveda carga una bóveda de Obsidian una sola vez y la expone como
-// datos de solo lectura para las reglas.
+// Package boveda loads an Obsidian vault once and exposes it to the rules as
+// read-only data.
 package boveda
 
 import (
@@ -11,23 +11,23 @@ import (
 	"strings"
 )
 
-// Boveda es el conjunto de notas y adjuntos de una carpeta de Obsidian.
+// Boveda holds the notes and attachments of an Obsidian vault folder.
 type Boveda struct {
-	// Raiz es la ruta absoluta de la carpeta cargada.
+	// Raiz is the absolute path of the loaded folder.
 	Raiz string
-	// Notas contiene todas las notas .md, ordenadas por ruta.
+	// Notas holds every .md note, sorted by path.
 	Notas []*Nota
-	// Indice agrupa las notas por nombre sin extensión (puede haber duplicados).
+	// Indice groups notes by name without extension (names may repeat).
 	Indice map[string][]*Nota
-	// Adjuntos lista las rutas relativas (con "/") de los archivos no-md.
+	// Adjuntos lists the relative paths (with "/") of non-.md files.
 	Adjuntos []string
 }
 
-// carpetaIgnorada indica si una carpeta no se recorre nunca: las ocultas
-// (nombre que empieza por punto, como .obsidian, .git, .trash o .claude).
+// carpetaIgnorada reports whether a folder is never walked: hidden folders
+// (name starting with a dot, such as .obsidian, .git or .trash).
 func carpetaIgnorada(nombre string) bool { return strings.HasPrefix(nombre, ".") }
 
-// Cargar recorre la carpeta raiz y devuelve la bóveda completa.
+// Cargar walks the root folder and returns the whole vault.
 func Cargar(raiz string) (*Boveda, error) {
 	abs, err := filepath.Abs(raiz)
 	if err != nil {
@@ -38,7 +38,7 @@ func Cargar(raiz string) (*Boveda, error) {
 		return nil, err
 	}
 	if !info.IsDir() {
-		return nil, fmt.Errorf("%s no es una carpeta", raiz)
+		return nil, fmt.Errorf("%s is not a directory", raiz)
 	}
 	b := &Boveda{Raiz: abs, Indice: map[string][]*Nota{}}
 	err = filepath.WalkDir(abs, func(p string, d fs.DirEntry, err error) error {
@@ -77,9 +77,9 @@ func Cargar(raiz string) (*Boveda, error) {
 	return b, nil
 }
 
-// Resolver devuelve la nota a la que apunta un destino de wikilink, o nil si
-// no existe. Ignora carpetas previas y la extensión .md. Si el nombre está
-// repetido devuelve la primera por ruta.
+// Resolver returns the note a wikilink target points to, or nil if there is
+// none. Leading folders and the .md extension are ignored. When the name is
+// repeated it returns the first note by path.
 func (b *Boveda) Resolver(destino string) *Nota {
 	destino = strings.TrimSuffix(strings.TrimSpace(destino), ".md")
 	if i := strings.LastIndex(destino, "/"); i >= 0 {
@@ -91,8 +91,8 @@ func (b *Boveda) Resolver(destino string) *Nota {
 	return nil
 }
 
-// ExisteAdjunto indica si un destino (p. ej. de ![[foto.png]]) coincide con un
-// archivo no-md, por ruta relativa completa o por nombre de archivo.
+// ExisteAdjunto reports whether a target (e.g. from ![[photo.png]]) matches a
+// non-.md file, by full relative path or by file name.
 func (b *Boveda) ExisteAdjunto(destino string) bool {
 	destino = strings.TrimSpace(destino)
 	for _, a := range b.Adjuntos {

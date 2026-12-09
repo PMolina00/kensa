@@ -23,7 +23,7 @@ func TestTextoOrdenadoConTotal(t *testing.T) {
 	if err := Texto(&buf, ejemplo()); err != nil {
 		t.Fatal(err)
 	}
-	want := "a.md:2: [c] m1\na.md:5: [a] m0\na.md:5: [b] m2\nz.md:1: [b] m3\nTotal: 4 avisos\n"
+	want := "a.md:2: [c] m1\na.md:5: [a] m0\na.md:5: [b] m2\nz.md:1: [b] m3\nTotal: 4 warnings\n"
 	if buf.String() != want {
 		t.Errorf("salida:\n%s\nquiero:\n%s", buf.String(), want)
 	}
@@ -32,7 +32,7 @@ func TestTextoOrdenadoConTotal(t *testing.T) {
 func TestTextoSinAvisos(t *testing.T) {
 	var buf bytes.Buffer
 	_ = Texto(&buf, nil)
-	if buf.String() != "Total: 0 avisos\n" {
+	if buf.String() != "Total: 0 warnings\n" {
 		t.Errorf("salida = %q", buf.String())
 	}
 }
@@ -50,8 +50,8 @@ func TestResumenTexto(t *testing.T) {
 		avisos []reglas.Aviso
 		want   string
 	}{
-		{avisosDeReglas("b", "c", "a", "b", "a", "b", "a"), "a 3\nb 3\nc 1\nTotal: 7 avisos\n"},
-		{nil, "Total: 0 avisos\n"},
+		{avisosDeReglas("b", "c", "a", "b", "a", "b", "a"), "a 3\nb 3\nc 1\nTotal: 7 warnings\n"},
+		{nil, "Total: 0 warnings\n"},
 	}
 	for _, c := range casos {
 		var buf bytes.Buffer

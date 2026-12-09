@@ -9,7 +9,7 @@ func init() { Registrar(frontmatterAusente{}) }
 func (frontmatterAusente) ID() string { return "frontmatter-ausente" }
 
 func (frontmatterAusente) Descripcion() string {
-	return "Nota sin frontmatter o con frontmatter ilegible"
+	return "Note without frontmatter, or with unreadable frontmatter"
 }
 
 func (r frontmatterAusente) Revisar(b *boveda.Boveda) []Aviso {
@@ -20,9 +20,9 @@ func (r frontmatterAusente) Revisar(b *boveda.Boveda) []Aviso {
 		}
 		switch {
 		case !n.TieneFrontmatter:
-			avisos = append(avisos, Aviso{r.ID(), n.Ruta, 1, "la nota no tiene frontmatter"})
+			avisos = append(avisos, Aviso{r.ID(), n.Ruta, 1, "note has no frontmatter"})
 		case !n.FrontmatterValido:
-			avisos = append(avisos, Aviso{r.ID(), n.Ruta, 1, "el frontmatter no es YAML válido"})
+			avisos = append(avisos, Aviso{r.ID(), n.Ruta, 1, "frontmatter is not valid YAML"})
 		}
 	}
 	return avisos

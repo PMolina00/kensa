@@ -8,8 +8,8 @@ import (
 func TestNotaVacia(t *testing.T) {
 	got := revisarEjemplo(t, "nota-vacia", "nota-vacia")
 	want := []Aviso{
-		{"nota-vacia", "en-blanco.md", 1, "la nota está vacía"},
-		{"nota-vacia", "vacia.md", 1, "la nota está vacía"},
+		{"nota-vacia", "en-blanco.md", 1, "note is empty"},
+		{"nota-vacia", "vacia.md", 1, "note is empty"},
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("avisos = %+v\nquiero  %+v", got, want)

@@ -8,8 +8,8 @@ import (
 )
 
 const (
-	msgEspacioPunto = "el nombre empieza o termina por espacio o punto"
-	msgCaracter     = "nombre con carácter no permitido: "
+	msgEspacioPunto = "name starts or ends with a space or a dot"
+	msgCaracter     = "name contains a forbidden character: "
 )
 
 // avisosNombreInvalido ejecuta la regla sobre una Boveda en memoria con una

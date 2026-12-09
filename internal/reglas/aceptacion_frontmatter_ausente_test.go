@@ -37,8 +37,8 @@ func avisosFrontmatter(t *testing.T, notas map[string]string) []Aviso {
 }
 
 const (
-	msgAusente  = "la nota no tiene frontmatter"
-	msgInvalido = "el frontmatter no es YAML válido"
+	msgAusente  = "note has no frontmatter"
+	msgInvalido = "frontmatter is not valid YAML"
 )
 
 // CA-1, CA-2, CA-3 y CA-4: un aviso por nota problemática, ninguno si es válida.

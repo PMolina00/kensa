@@ -28,7 +28,7 @@ func TestEstadoInvalidoAceptacionCA1ValidosNoAvisan(t *testing.T) {
 func TestEstadoInvalidoAceptacionCA2Tarea(t *testing.T) {
 	got := avisosEstado(t, "ca2")
 	want := []Aviso{
-		{"estado-invalido", "tarea.md", 4, "estado no permitido para tarea: terminado (permitidos: pendiente, en-curso, hecha)"},
+		{"estado-invalido", "tarea.md", 4, "estado not allowed for tarea: terminado (allowed: pendiente, en-curso, hecha)"},
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("avisos = %+v\nquiero  %+v", got, want)
@@ -39,8 +39,8 @@ func TestEstadoInvalidoAceptacionCA2Tarea(t *testing.T) {
 func TestEstadoInvalidoAceptacionCA3TildesYMayusculas(t *testing.T) {
 	got := avisosEstado(t, "ca3")
 	want := []Aviso{
-		{"estado-invalido", "proyecto.md", 3, "estado no permitido para proyecto: Activo (permitidos: activo, completado, archivado)"},
-		{"estado-invalido", "recurso.md", 3, "estado no permitido para recurso: leido (permitidos: por-leer, leyendo, leído)"},
+		{"estado-invalido", "proyecto.md", 3, "estado not allowed for proyecto: Activo (allowed: activo, completado, archivado)"},
+		{"estado-invalido", "recurso.md", 3, "estado not allowed for recurso: leido (allowed: por-leer, leyendo, leído)"},
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("avisos = %+v\nquiero  %+v", got, want)

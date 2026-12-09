@@ -6,7 +6,8 @@ import (
 	"github.com/PMolina00/kensa/internal/boveda"
 )
 
-// obligatorias es la tabla de docs/convenciones-boveda.md (sin area, home ni sistema).
+// obligatorias mirrors the required-properties table in
+// docs/vault-conventions.md (area, home and sistema have none).
 var obligatorias = map[string][]string{
 	"decision":      {"estado", "proyecto", "creada"},
 	"diaria":        {"fecha"},
@@ -31,7 +32,7 @@ func init() { Registrar(propiedadesPorTipo{}) }
 func (propiedadesPorTipo) ID() string { return "propiedades-por-tipo" }
 
 func (propiedadesPorTipo) Descripcion() string {
-	return "Propiedades obligatorias que faltan según el tipo de nota"
+	return "Required properties missing for the note type"
 }
 
 func (r propiedadesPorTipo) Revisar(b *boveda.Boveda) []Aviso {
@@ -57,7 +58,7 @@ func (r propiedadesPorTipo) Revisar(b *boveda.Boveda) []Aviso {
 		}
 		sort.Strings(faltan)
 		for _, p := range faltan {
-			avisos = append(avisos, Aviso{r.ID(), n.Ruta, 1, "falta la propiedad " + p + " (tipo " + tipo + ")"})
+			avisos = append(avisos, Aviso{r.ID(), n.Ruta, 1, "missing property " + p + " (tipo " + tipo + ")"})
 		}
 	}
 	return avisos

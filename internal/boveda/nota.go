@@ -8,29 +8,28 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-// Enlace es un wikilink extraído de una nota.
+// Enlace is a wikilink found in a note.
 type Enlace struct {
-	Destino    string // nombre o ruta de la nota, sin alias ni encabezado
-	Alias      string // texto tras "|", si lo hay
-	Encabezado string // texto tras "#", si lo hay
-	Incrustado bool   // true para ![[...]]
-	Linea      int    // línea del archivo (empieza en 1)
+	Destino    string // note name or path, without alias or heading
+	Alias      string // text after "|", if any
+	Encabezado string // text after "#", if any
+	Incrustado bool   // true for ![[...]]
+	Linea      int    // 1-based line in the file
 }
 
-// Nota es un archivo .md de la bóveda.
+// Nota is a .md file of the vault.
 type Nota struct {
-	Ruta   string // relativa a la raíz, con "/"
-	Nombre string // nombre del archivo sin extensión
-	// Frontmatter son las propiedades YAML. Las fechas sin comillas se
-	// conservan como texto tal cual se escribieron. Es nil si no hay o no se
-	// pudo parsear.
+	Ruta   string // relative to the root, with "/"
+	Nombre string // file name without extension
+	// Frontmatter holds the YAML properties. Unquoted dates are kept as the
+	// text that was written. It is nil when absent or unparsable.
 	Frontmatter       map[string]any
-	TieneFrontmatter  bool // el archivo empieza con un bloque "---"
-	FrontmatterValido bool // el bloque se pudo parsear como mapa YAML
+	TieneFrontmatter  bool // the file starts with a "---" block
+	FrontmatterValido bool // the block parsed as a YAML mapping
 	Cuerpo            string
-	CuerpoDesde       int      // línea del archivo donde empieza Cuerpo (1 si no hay frontmatter)
-	Lineas            []string // todas las líneas del archivo, sin salto final
-	Enlaces           []Enlace // fuera de bloques de código
+	CuerpoDesde       int      // file line where Cuerpo starts (1 without frontmatter)
+	Lineas            []string // every line of the file, without the trailing newline
+	Enlaces           []Enlace // outside code blocks
 }
 
 var (
@@ -56,7 +55,6 @@ func nuevaNota(ruta, texto string) *Nota {
 	return n
 }
 
-// separarFrontmatter rellena Frontmatter y Cuerpo.
 func (n *Nota) separarFrontmatter() {
 	if len(n.Lineas) == 0 || !reLimiteF.MatchString(n.Lineas[0]) {
 		n.Cuerpo = strings.Join(n.Lineas, "\n")
@@ -70,7 +68,7 @@ func (n *Nota) separarFrontmatter() {
 			break
 		}
 	}
-	if fin < 0 { // sin cierre: todo lo demás se trata como cuerpo
+	if fin < 0 { // unclosed: everything after the opening line is body
 		n.Cuerpo = strings.Join(n.Lineas[1:], "\n")
 		n.CuerpoDesde = 2
 		return
@@ -85,14 +83,14 @@ func parsearYAML(texto string) (map[string]any, bool) {
 	if err := yaml.Unmarshal([]byte(texto), &nodo); err != nil {
 		return nil, false
 	}
-	if nodo.Kind == 0 { // bloque vacío
+	if nodo.Kind == 0 { // empty block
 		return map[string]any{}, true
 	}
 	m, ok := convertir(&nodo).(map[string]any)
 	return m, ok
 }
 
-// convertir pasa un nodo YAML a valores Go, dejando las fechas como texto.
+// convertir turns a YAML node into Go values, keeping dates as text.
 func convertir(n *yaml.Node) any {
 	switch n.Kind {
 	case yaml.DocumentNode:
@@ -125,7 +123,7 @@ func convertir(n *yaml.Node) any {
 	return v
 }
 
-// extraerEnlaces busca wikilinks ignorando bloques e inline de código.
+// extraerEnlaces finds wikilinks, skipping fenced and inline code.
 func (n *Nota) extraerEnlaces() {
 	enCodigo := false
 	for i, linea := range n.Lineas {
@@ -143,8 +141,8 @@ func (n *Nota) extraerEnlaces() {
 			if j := strings.Index(resto, "|"); j >= 0 {
 				e.Alias = strings.TrimSpace(resto[j+1:])
 				resto = resto[:j]
-				// En una tabla Markdown el alias se escribe [[nota\|alias]]: la
-				// barra invertida escapa la barra de la tabla, no es del destino.
+				// Inside a Markdown table the alias is written [[note\|alias]]:
+				// the backslash escapes the table pipe and is not part of the target.
 				resto = strings.TrimSuffix(strings.TrimSpace(resto), "\\")
 			}
 			if j := strings.Index(resto, "#"); j >= 0 {

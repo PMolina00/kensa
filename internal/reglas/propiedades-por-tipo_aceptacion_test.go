@@ -8,7 +8,7 @@ import (
 const reglaPropiedadesPorTipo = "propiedades-por-tipo"
 
 func avisoProp(ruta, prop, tipo string) Aviso {
-	return Aviso{reglaPropiedadesPorTipo, ruta, 1, "falta la propiedad " + prop + " (tipo " + tipo + ")"}
+	return Aviso{reglaPropiedadesPorTipo, ruta, 1, "missing property " + prop + " (tipo " + tipo + ")"}
 }
 
 // CA-1: una nota completa por tipo, y proyecto con `area:` vacía → 0 avisos.

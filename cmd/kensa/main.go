@@ -1,4 +1,4 @@
-// Comando kensa: revisa una bóveda de Obsidian (solo lectura) y lista avisos.
+// Command kensa checks an Obsidian vault (read-only) and lists warnings.
 package main
 
 import (
@@ -14,22 +14,22 @@ import (
 	"github.com/PMolina00/kensa/internal/reglas"
 )
 
-const uso = "uso: kensa [--formato texto|json] [--regla id[,id...]] [--carpeta prefijo]... [--resumen] <ruta-boveda>"
+const uso = "usage: kensa [--formato texto|json] [--regla id[,id...]] [--carpeta prefix]... [--resumen] <vault-path>"
 
 func main() {
 	os.Exit(ejecutar(os.Args[1:], os.Stdout, os.Stderr))
 }
 
-// ejecutar corre el CLI y devuelve el código de salida: 0 sin avisos, 1 con
-// avisos, 2 por error de uso o de lectura.
+// ejecutar runs the CLI and returns the exit code: 0 without warnings, 1 with
+// warnings, 2 on a usage or read error.
 func ejecutar(args []string, out, errw io.Writer) int {
 	fs := flag.NewFlagSet("kensa", flag.ContinueOnError)
 	fs.SetOutput(errw)
-	formato := fs.String("formato", "texto", "formato de salida: texto o json")
-	filtro := fs.String("regla", "", "ids de reglas separados por comas (por defecto, todas)")
-	resumen := fs.Bool("resumen", false, "mostrar el número de avisos por regla en vez de la lista")
+	formato := fs.String("formato", "texto", "output format: texto (text) or json")
+	filtro := fs.String("regla", "", "comma-separated rule ids (default: all)")
+	resumen := fs.Bool("resumen", false, "print the number of warnings per rule instead of the list")
 	var carpetas []string
-	fs.Func("carpeta", "prefijo de carpeta de los avisos a mostrar (repetible)", func(v string) error {
+	fs.Func("carpeta", "only show warnings under this folder prefix (repeatable)", func(v string) error {
 		carpetas = append(carpetas, v)
 		return nil
 	})
@@ -75,9 +75,9 @@ func ejecutar(args []string, out, errw io.Writer) int {
 	return 0
 }
 
-// filtrarCarpetas deja los avisos cuya ruta empieza por alguno de los
-// prefijos, comparando con "/" y sin distinguir mayúsculas. Sin prefijos, los
-// deja todos.
+// filtrarCarpetas keeps the warnings whose path starts with one of the
+// prefixes, using "/" as separator and ignoring case. With no prefixes it keeps
+// them all.
 func filtrarCarpetas(avisos []reglas.Aviso, prefijos []string) []reglas.Aviso {
 	if len(prefijos) == 0 {
 		return avisos
@@ -102,7 +102,7 @@ func filtrarCarpetas(avisos []reglas.Aviso, prefijos []string) []reglas.Aviso {
 	return out
 }
 
-// elegir devuelve las reglas pedidas en el filtro, o todas si está vacío.
+// elegir returns the rules named in the filter, or all of them if it is empty.
 func elegir(filtro string) ([]reglas.Regla, error) {
 	todas := reglas.Todas()
 	if filtro == "" {
@@ -116,7 +116,7 @@ func elegir(filtro string) ([]reglas.Regla, error) {
 	for _, id := range strings.Split(filtro, ",") {
 		r, ok := porID[strings.TrimSpace(id)]
 		if !ok {
-			return nil, fmt.Errorf("regla desconocida %q", id)
+			return nil, fmt.Errorf("unknown rule %q", id)
 		}
 		out = append(out, r)
 	}

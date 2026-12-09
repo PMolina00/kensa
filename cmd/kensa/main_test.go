@@ -108,9 +108,9 @@ func TestCodigosDeSalida(t *testing.T) {
 		salida string
 	}{
 		// Con --regla para que el caso no dependa de las reglas que se vayan añadiendo.
-		{"sin avisos", []string{"--regla", "nota-vacia", limpia}, 0, "Total: 0 avisos"},
+		{"sin avisos", []string{"--regla", "nota-vacia", limpia}, 0, "Total: 0 warnings"},
 		{"con avisos", []string{minima}, 1, "vacia.md:1: [nota-vacia]"},
-		{"regla elegida", []string{"--regla", "nota-vacia", minima}, 1, "Total: 1 avisos"},
+		{"regla elegida", []string{"--regla", "nota-vacia", minima}, 1, "Total: 1 warnings"},
 		{"json", []string{"--formato", "json", minima}, 1, `"regla": "nota-vacia"`},
 		{"regla desconocida", []string{"--regla", "zzz", minima}, 2, ""},
 		{"formato invalido", []string{"--formato", "xml", minima}, 2, ""},

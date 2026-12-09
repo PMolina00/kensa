@@ -14,19 +14,19 @@ func revisarNombre(ruta, nombre string) []Aviso {
 
 func TestNombreInvalidoAvisos(t *testing.T) {
 	casos := []struct{ ruta, nombre, msg string }{
-		{`a\b.md`, `a\b`, `nombre con carácter no permitido: \`},
-		{"a:b.md", "a:b", "nombre con carácter no permitido: :"},
-		{"a*b.md", "a*b", "nombre con carácter no permitido: *"},
-		{"a?b.md", "a?b", "nombre con carácter no permitido: ?"},
-		{`a"b.md`, `a"b`, `nombre con carácter no permitido: "`},
-		{"a<b.md", "a<b", "nombre con carácter no permitido: <"},
-		{"a>b.md", "a>b", "nombre con carácter no permitido: >"},
-		{"a|b.md", "a|b", "nombre con carácter no permitido: |"},
-		{"a:b?c.md", "a:b?c", "nombre con carácter no permitido: :"},
-		{"idea..md", "idea.", "el nombre empieza o termina por espacio o punto"},
-		{" idea.md", " idea", "el nombre empieza o termina por espacio o punto"},
-		{"08 Sistema/idea..md", "idea.", "el nombre empieza o termina por espacio o punto"},
-		{"10 Fuentes/a:b.md", "a:b", "nombre con carácter no permitido: :"},
+		{`a\b.md`, `a\b`, `name contains a forbidden character: \`},
+		{"a:b.md", "a:b", "name contains a forbidden character: :"},
+		{"a*b.md", "a*b", "name contains a forbidden character: *"},
+		{"a?b.md", "a?b", "name contains a forbidden character: ?"},
+		{`a"b.md`, `a"b`, `name contains a forbidden character: "`},
+		{"a<b.md", "a<b", "name contains a forbidden character: <"},
+		{"a>b.md", "a>b", "name contains a forbidden character: >"},
+		{"a|b.md", "a|b", "name contains a forbidden character: |"},
+		{"a:b?c.md", "a:b?c", "name contains a forbidden character: :"},
+		{"idea..md", "idea.", "name starts or ends with a space or a dot"},
+		{" idea.md", " idea", "name starts or ends with a space or a dot"},
+		{"08 Sistema/idea..md", "idea.", "name starts or ends with a space or a dot"},
+		{"10 Fuentes/a:b.md", "a:b", "name contains a forbidden character: :"},
 	}
 	for _, c := range casos {
 		want := []Aviso{{"nombre-invalido", c.ruta, 1, c.msg}}

@@ -68,8 +68,8 @@ func TestTareaFormatoAceptacionCA1(t *testing.T) {
 	const r = "notas/n.md"
 	ejecutarCasosTF(t, r, []casoTF{
 		{"completa", "# T\n\n- [ ] Comprar pan 📅 2026-11-25\n", nil},
-		{"sin fecha", "# T\n\n- [ ] Comprar pan\n", []Aviso{avisoTF(r, 3, "tarea sin fecha")}},
-		{"sin texto", "# T\n\n- [ ] 📅 2026-11-25\n", []Aviso{avisoTF(r, 3, "tarea sin texto")}},
+		{"sin fecha", "# T\n\n- [ ] Comprar pan\n", []Aviso{avisoTF(r, 3, "task has no due date")}},
+		{"sin texto", "# T\n\n- [ ] 📅 2026-11-25\n", []Aviso{avisoTF(r, 3, "task has no text")}},
 	})
 }
 
@@ -78,11 +78,11 @@ func TestTareaFormatoAceptacionCA2(t *testing.T) {
 	const r = "notas/n.md"
 	ejecutarCasosTF(t, r, []casoTF{
 		{"formato", "# T\n\n- [ ] Comprar pan 📅 25/11/2026\n",
-			[]Aviso{avisoTF(r, 3, "fecha de tarea no válida: 25/11/2026")}},
+			[]Aviso{avisoTF(r, 3, "invalid task date: 25/11/2026")}},
 		{"mes 13 hecha", "# T\n\n- [x] Hecho 📅 2026-13-01\n",
-			[]Aviso{avisoTF(r, 3, "fecha de tarea no válida: 2026-13-01")}},
+			[]Aviso{avisoTF(r, 3, "invalid task date: 2026-13-01")}},
 		{"30 de febrero", "# T\n\n- [ ] Comprar pan 📅 2026-02-30\n",
-			[]Aviso{avisoTF(r, 3, "fecha de tarea no válida: 2026-02-30")}},
+			[]Aviso{avisoTF(r, 3, "invalid task date: 2026-02-30")}},
 	})
 }
 
@@ -97,11 +97,11 @@ func TestTareaFormatoAceptacionCA3(t *testing.T) {
 func TestTareaFormatoAceptacionCA4(t *testing.T) {
 	const r = "notas/n.md"
 	ejecutarCasosTF(t, r, []casoTF{
-		{"sangría", "# T\n\n  - [ ] Comprar pan\n", []Aviso{avisoTF(r, 3, "tarea sin fecha")}},
+		{"sangría", "# T\n\n  - [ ] Comprar pan\n", []Aviso{avisoTF(r, 3, "task has no due date")}},
 		{"bloque de código", "# T\n\n```\n- [ ] Comprar pan\n```\n", nil},
 		{"lista normal", "# T\n\n- texto\n", nil},
 		{"línea con frontmatter", "---\ntipo: nota\n---\n- [ ] Comprar pan\n",
-			[]Aviso{avisoTF(r, 4, "tarea sin fecha")}},
+			[]Aviso{avisoTF(r, 4, "task has no due date")}},
 	})
 }
 

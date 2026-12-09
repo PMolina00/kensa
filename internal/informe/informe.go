@@ -1,4 +1,4 @@
-// Paquete informe da formato a los avisos: texto legible o JSON.
+// Package informe formats warnings as readable text or JSON.
 package informe
 
 import (
@@ -10,7 +10,7 @@ import (
 	"github.com/PMolina00/kensa/internal/reglas"
 )
 
-// Ordenar ordena los avisos por ruta, línea y regla (y mensaje como desempate).
+// Ordenar sorts warnings by path, line and rule, then by message.
 func Ordenar(avisos []reglas.Aviso) {
 	sort.SliceStable(avisos, func(i, j int) bool {
 		a, b := avisos[i], avisos[j]
@@ -27,7 +27,7 @@ func Ordenar(avisos []reglas.Aviso) {
 	})
 }
 
-// Texto escribe "ruta:línea: [regla] mensaje" por aviso y una línea con el total.
+// Texto writes one "path:line: [rule] message" line per warning and a total line.
 func Texto(w io.Writer, avisos []reglas.Aviso) error {
 	Ordenar(avisos)
 	for _, a := range avisos {
@@ -35,11 +35,10 @@ func Texto(w io.Writer, avisos []reglas.Aviso) error {
 			return err
 		}
 	}
-	_, err := fmt.Fprintf(w, "Total: %d avisos\n", len(avisos))
+	_, err := fmt.Fprintf(w, "Total: %d warnings\n", len(avisos))
 	return err
 }
 
-// contar devuelve el número de avisos por id de regla.
 func contar(avisos []reglas.Aviso) map[string]int {
 	cuentas := map[string]int{}
 	for _, a := range avisos {
@@ -48,8 +47,8 @@ func contar(avisos []reglas.Aviso) map[string]int {
 	return cuentas
 }
 
-// ResumenTexto escribe "regla n" por regla con avisos (de más a menos y, a
-// igualdad, por id) y una línea final con el total.
+// ResumenTexto writes "rule n" for each rule with warnings (most first, ties
+// by id) and a final total line.
 func ResumenTexto(w io.Writer, avisos []reglas.Aviso) error {
 	cuentas := contar(avisos)
 	ids := make([]string, 0, len(cuentas))
@@ -67,11 +66,11 @@ func ResumenTexto(w io.Writer, avisos []reglas.Aviso) error {
 			return err
 		}
 	}
-	_, err := fmt.Fprintf(w, "Total: %d avisos\n", len(avisos))
+	_, err := fmt.Fprintf(w, "Total: %d warnings\n", len(avisos))
 	return err
 }
 
-// ResumenJSON escribe {"reglas": {id: n}, "total": n}; "reglas" nunca es null.
+// ResumenJSON writes {"reglas": {id: n}, "total": n}; "reglas" is never null.
 func ResumenJSON(w io.Writer, avisos []reglas.Aviso) error {
 	enc := json.NewEncoder(w)
 	enc.SetIndent("", "  ")
@@ -81,8 +80,8 @@ func ResumenJSON(w io.Writer, avisos []reglas.Aviso) error {
 	}{contar(avisos), len(avisos)})
 }
 
-// JSON escribe la lista de avisos como un arreglo JSON (siempre un arreglo,
-// vacío si no hay avisos).
+// JSON writes the warnings as a JSON array (an empty array when there are
+// none, never null).
 func JSON(w io.Writer, avisos []reglas.Aviso) error {
 	Ordenar(avisos)
 	if avisos == nil {

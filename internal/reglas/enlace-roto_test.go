@@ -12,13 +12,13 @@ func TestEnlaceRoto(t *testing.T) {
 	}{
 		{"CA-1 destinos existentes", "enlace-roto/ca1", nil},
 		{"CA-2 nota inexistente", "enlace-roto/ca2", []Aviso{
-			{"enlace-roto", "dos.md", 3, "enlace a nota inexistente: A"},
-			{"enlace-roto", "dos.md", 3, "enlace a nota inexistente: B"},
-			{"enlace-roto", "uno.md", 3, "enlace a nota inexistente: Inexistente"},
+			{"enlace-roto", "dos.md", 3, "link to missing note: A"},
+			{"enlace-roto", "dos.md", 3, "link to missing note: B"},
+			{"enlace-roto", "uno.md", 3, "link to missing note: Inexistente"},
 		}},
 		{"CA-3 adjuntos", "enlace-roto/ca3", []Aviso{
-			{"enlace-roto", "mal.md", 2, "adjunto inexistente: otra.png"},
-			{"enlace-roto", "mal.md", 3, "adjunto inexistente: doc.pdf"},
+			{"enlace-roto", "mal.md", 2, "missing attachment: otra.png"},
+			{"enlace-roto", "mal.md", 3, "missing attachment: doc.pdf"},
 		}},
 		{"CA-4 propia nota y código", "enlace-roto/ca4", nil},
 		{"CA-5 orígenes omitidos", "enlace-roto/ca5", nil},

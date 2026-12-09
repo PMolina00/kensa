@@ -31,15 +31,15 @@ func comprobarAvisosTF(t *testing.T, prefijo string, want []Aviso) {
 
 func TestTareaFormatoCA1(t *testing.T) {
 	comprobarAvisosTF(t, "ca1.md", []Aviso{
-		{"tarea-formato", "ca1.md", 4, "tarea sin fecha"},
-		{"tarea-formato", "ca1.md", 5, "tarea sin texto"},
+		{"tarea-formato", "ca1.md", 4, "task has no due date"},
+		{"tarea-formato", "ca1.md", 5, "task has no text"},
 	})
 }
 
 func TestTareaFormatoCA2(t *testing.T) {
 	comprobarAvisosTF(t, "ca2.md", []Aviso{
-		{"tarea-formato", "ca2.md", 3, "fecha de tarea no válida: 25/11/2026"},
-		{"tarea-formato", "ca2.md", 4, "fecha de tarea no válida: 2026-13-01"},
+		{"tarea-formato", "ca2.md", 3, "invalid task date: 25/11/2026"},
+		{"tarea-formato", "ca2.md", 4, "invalid task date: 2026-13-01"},
 	})
 }
 
@@ -49,8 +49,8 @@ func TestTareaFormatoCA3(t *testing.T) {
 
 func TestTareaFormatoCA4(t *testing.T) {
 	comprobarAvisosTF(t, "ca4.md", []Aviso{
-		{"tarea-formato", "ca4.md", 3, "tarea sin fecha"},
-		{"tarea-formato", "ca4.md", 8, "tarea sin fecha"},
+		{"tarea-formato", "ca4.md", 3, "task has no due date"},
+		{"tarea-formato", "ca4.md", 8, "task has no due date"},
 	})
 }
 

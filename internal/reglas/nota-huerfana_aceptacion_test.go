@@ -9,7 +9,7 @@ import (
 	"github.com/PMolina00/kensa/internal/boveda"
 )
 
-const msgHuerfana = "nota huérfana: no enlaza a ninguna nota ni recibe enlaces"
+const msgHuerfana = "orphan note: links to no existing note and has no incoming links"
 
 // avisosHuerfana crea una bóveda temporal con los archivos dados y devuelve
 // los avisos de la regla nota-huerfana.

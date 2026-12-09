@@ -13,7 +13,7 @@ import (
 const reglaFechaFormato = "fecha-formato"
 
 func avisoFecha(ruta string, linea int, prop, valor string) Aviso {
-	return Aviso{reglaFechaFormato, ruta, linea, prop + ": fecha no válida: " + valor}
+	return Aviso{reglaFechaFormato, ruta, linea, prop + ": invalid date: " + valor}
 }
 
 // revisarNotas crea una bóveda temporal con las notas (ruta → contenido), ejecuta

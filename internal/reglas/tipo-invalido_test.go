@@ -12,9 +12,9 @@ import (
 func TestTipoInvalido(t *testing.T) {
 	got := revisarEjemplo(t, "tipo-invalido", "tipo-invalido")
 	want := []Aviso{
-		{"tipo-invalido", "sin-tipo.md", 1, "falta la propiedad tipo"},
-		{"tipo-invalido", "tipo-desconocido.md", 3, "tipo desconocido: proyeto"},
-		{"tipo-invalido", "tipo-vacio.md", 3, "falta la propiedad tipo"},
+		{"tipo-invalido", "sin-tipo.md", 1, "missing property tipo"},
+		{"tipo-invalido", "tipo-desconocido.md", 3, "unknown tipo: proyeto"},
+		{"tipo-invalido", "tipo-vacio.md", 3, "missing property tipo"},
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("avisos = %+v\nquiero  %+v", got, want)

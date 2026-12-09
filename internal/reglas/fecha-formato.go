@@ -8,7 +8,6 @@ import (
 	"github.com/PMolina00/kensa/internal/boveda"
 )
 
-// fecha-formato comprueba el formato de las fechas y de la semana del frontmatter.
 type fechaFormato struct{}
 
 var propiedadesFecha = []string{"creada", "fecha", "inicio", "fecha_limite", "actualizada", "capturada"}
@@ -20,7 +19,7 @@ func init() { Registrar(fechaFormato{}) }
 func (fechaFormato) ID() string { return "fecha-formato" }
 
 func (fechaFormato) Descripcion() string {
-	return "Fechas del frontmatter con formato YYYY-MM-DD y semana con formato GGGG-Www"
+	return "Frontmatter dates as YYYY-MM-DD and week as GGGG-Www"
 }
 
 func (r fechaFormato) Revisar(b *boveda.Boveda) []Aviso {
@@ -38,7 +37,7 @@ func (r fechaFormato) Revisar(b *boveda.Boveda) []Aviso {
 			if valor == "" || valida(valor) {
 				return
 			}
-			avisos = append(avisos, Aviso{r.ID(), n.Ruta, lineaPropiedad(n, prop), prop + ": fecha no válida: " + valor})
+			avisos = append(avisos, Aviso{r.ID(), n.Ruta, lineaPropiedad(n, prop), prop + ": invalid date: " + valor})
 		}
 		for _, prop := range propiedadesFecha {
 			revisar(prop, func(s string) bool {

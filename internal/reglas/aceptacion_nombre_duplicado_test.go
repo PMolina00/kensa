@@ -44,23 +44,23 @@ func TestAceptacionNombreDuplicado(t *testing.T) {
 		want   []Aviso
 	}{
 		{"CA-1 mismo nombre en dos carpetas", []string{"a/Nota.md", "b/Nota.md"}, []Aviso{
-			{id, "a/Nota.md", 1, "nombre repetido en: b/Nota.md"},
-			{id, "b/Nota.md", 1, "nombre repetido en: a/Nota.md"},
+			{id, "a/Nota.md", 1, "name also used by: b/Nota.md"},
+			{id, "b/Nota.md", 1, "name also used by: a/Nota.md"},
 		}},
 		{"CA-2 sin distinguir mayúsculas", []string{"a/nota.md", "b/Nota.md"}, []Aviso{
-			{id, "a/nota.md", 1, "nombre repetido en: b/Nota.md"},
-			{id, "b/Nota.md", 1, "nombre repetido en: a/nota.md"},
+			{id, "a/nota.md", 1, "name also used by: b/Nota.md"},
+			{id, "b/Nota.md", 1, "name also used by: a/nota.md"},
 		}},
 		{"CA-3 tres notas", []string{"a/Nota.md", "b/Nota.md", "c/Nota.md"}, []Aviso{
-			{id, "a/Nota.md", 1, "nombre repetido en: b/Nota.md, c/Nota.md"},
-			{id, "b/Nota.md", 1, "nombre repetido en: a/Nota.md, c/Nota.md"},
-			{id, "c/Nota.md", 1, "nombre repetido en: a/Nota.md, b/Nota.md"},
+			{id, "a/Nota.md", 1, "name also used by: b/Nota.md, c/Nota.md"},
+			{id, "b/Nota.md", 1, "name also used by: a/Nota.md, c/Nota.md"},
+			{id, "c/Nota.md", 1, "name also used by: a/Nota.md, b/Nota.md"},
 		}},
 		{"CA-4 nombres distintos", []string{"a/Uno.md", "b/Dos.md"}, []Aviso{}},
 		{"CA-5 no excluye carpetas del sistema", []string{"08 Sistema/Nota.md", "10 Fuentes/Nota.md", "a/Nota.md"}, []Aviso{
-			{id, "08 Sistema/Nota.md", 1, "nombre repetido en: 10 Fuentes/Nota.md, a/Nota.md"},
-			{id, "10 Fuentes/Nota.md", 1, "nombre repetido en: 08 Sistema/Nota.md, a/Nota.md"},
-			{id, "a/Nota.md", 1, "nombre repetido en: 08 Sistema/Nota.md, 10 Fuentes/Nota.md"},
+			{id, "08 Sistema/Nota.md", 1, "name also used by: 10 Fuentes/Nota.md, a/Nota.md"},
+			{id, "10 Fuentes/Nota.md", 1, "name also used by: 08 Sistema/Nota.md, a/Nota.md"},
+			{id, "a/Nota.md", 1, "name also used by: 08 Sistema/Nota.md, 10 Fuentes/Nota.md"},
 		}},
 	}
 	for _, c := range casos {

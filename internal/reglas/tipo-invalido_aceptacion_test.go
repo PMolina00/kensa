@@ -41,11 +41,11 @@ func TestTipoInvalidoAceptacionCA1(t *testing.T) {
 		want              []Aviso
 	}{
 		{"sin tipo", "---\nestado: activo\n---\nCuerpo.\n",
-			[]Aviso{{"tipo-invalido", "n.md", 1, "falta la propiedad tipo"}}},
+			[]Aviso{{"tipo-invalido", "n.md", 1, "missing property tipo"}}},
 		{"tipo vacío", "---\nestado: activo\ntipo:\n---\nCuerpo.\n",
-			[]Aviso{{"tipo-invalido", "n.md", 3, "falta la propiedad tipo"}}},
+			[]Aviso{{"tipo-invalido", "n.md", 3, "missing property tipo"}}},
 		{"tipo desconocido", "---\nestado: activo\ntipo: proyeto\n---\nCuerpo.\n",
-			[]Aviso{{"tipo-invalido", "n.md", 3, "tipo desconocido: proyeto"}}},
+			[]Aviso{{"tipo-invalido", "n.md", 3, "unknown tipo: proyeto"}}},
 	}
 	for _, c := range casos {
 		t.Run(c.nombre, func(t *testing.T) {

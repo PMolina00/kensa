@@ -8,7 +8,8 @@ import (
 	"github.com/PMolina00/kensa/internal/boveda"
 )
 
-// estadosPermitidos copia «Valores de estado permitidos» de docs/convenciones-boveda.md (sin estudio).
+// estadosPermitidos mirrors "Allowed estado values" in docs/vault-conventions.md
+// (estudio has no fixed list).
 var estadosPermitidos = map[string][]string{
 	"proyecto":      {"activo", "completado", "archivado"},
 	"tarea":         {"pendiente", "en-curso", "hecha"},
@@ -26,7 +27,9 @@ func init() { Registrar(estadoInvalido{}) }
 
 func (estadoInvalido) ID() string { return "estado-invalido" }
 
-func (estadoInvalido) Descripcion() string { return "Valor de estado fuera de la lista de su tipo" }
+func (estadoInvalido) Descripcion() string {
+	return "estado value outside the allowed list for the note type"
+}
 
 func (r estadoInvalido) Revisar(b *boveda.Boveda) []Aviso {
 	var avisos []Aviso
@@ -50,7 +53,7 @@ func (r estadoInvalido) Revisar(b *boveda.Boveda) []Aviso {
 		if slices.Contains(lista, valor) {
 			continue
 		}
-		msg := fmt.Sprintf("estado no permitido para %s: %s (permitidos: %s)", tipo, valor, strings.Join(lista, ", "))
+		msg := fmt.Sprintf("estado not allowed for %s: %s (allowed: %s)", tipo, valor, strings.Join(lista, ", "))
 		avisos = append(avisos, Aviso{r.ID(), n.Ruta, lineaPropiedad(n, "estado"), msg})
 	}
 	return avisos
