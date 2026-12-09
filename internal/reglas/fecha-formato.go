@@ -3,7 +3,6 @@ package reglas
 import (
 	"fmt"
 	"regexp"
-	"strings"
 	"time"
 
 	"github.com/PMolina00/kensa/internal/boveda"
@@ -27,7 +26,7 @@ func (fechaFormato) Descripcion() string {
 func (r fechaFormato) Revisar(b *boveda.Boveda) []Aviso {
 	var avisos []Aviso
 	for _, n := range b.Notas {
-		if strings.HasPrefix(n.Ruta, "08 Sistema/") || strings.HasPrefix(n.Ruta, "10 Fuentes/") {
+		if excluida(n) {
 			continue
 		}
 		revisar := func(prop string, valida func(string) bool) {
@@ -50,14 +49,4 @@ func (r fechaFormato) Revisar(b *boveda.Boveda) []Aviso {
 		revisar("semana", reSemana.MatchString)
 	}
 	return avisos
-}
-
-// lineaPropiedad devuelve la línea del frontmatter donde se declara prop (1 si no se halla).
-func lineaPropiedad(n *boveda.Nota, prop string) int {
-	for i := 1; i < n.CuerpoDesde-1 && i < len(n.Lineas); i++ {
-		if strings.HasPrefix(n.Lineas[i], prop+":") {
-			return i + 1
-		}
-	}
-	return 1
 }

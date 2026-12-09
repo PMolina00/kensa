@@ -19,8 +19,7 @@ func (tareaFormato) Descripcion() string { return "Tareas sin fecha, con fecha n
 func (r tareaFormato) Revisar(b *boveda.Boveda) []Aviso {
 	var avisos []Aviso
 	for _, n := range b.Notas {
-		if strings.HasPrefix(n.Ruta, "07 Archivo/") || strings.HasPrefix(n.Ruta, "08 Sistema/") ||
-			strings.HasPrefix(n.Ruta, "10 Fuentes/") {
+		if strings.HasPrefix(n.Ruta, "07 Archivo/") || excluida(n) {
 			continue
 		}
 		enCodigo := false

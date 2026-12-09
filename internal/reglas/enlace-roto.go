@@ -25,7 +25,7 @@ func (enlaceRoto) Descripcion() string { return "Wikilink cuyo destino no existe
 func (r enlaceRoto) Revisar(b *boveda.Boveda) []Aviso {
 	var avisos []Aviso
 	for _, n := range b.Notas {
-		if strings.HasPrefix(n.Ruta, "08 Sistema/") || strings.HasPrefix(n.Ruta, "10 Fuentes/") {
+		if excluida(n) {
 			continue
 		}
 		for _, e := range n.Enlaces {

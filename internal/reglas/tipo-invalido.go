@@ -2,6 +2,7 @@ package reglas
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/PMolina00/kensa/internal/boveda"
@@ -23,8 +24,7 @@ func (tipoInvalido) Descripcion() string { return "Falta tipo o su valor no es u
 func (r tipoInvalido) Revisar(b *boveda.Boveda) []Aviso {
 	var avisos []Aviso
 	for _, n := range b.Notas {
-		if !n.TieneFrontmatter || !n.FrontmatterValido ||
-			strings.HasPrefix(n.Ruta, "08 Sistema/") || strings.HasPrefix(n.Ruta, "10 Fuentes/") {
+		if !n.TieneFrontmatter || !n.FrontmatterValido || excluida(n) {
 			continue
 		}
 		var valor string
@@ -32,28 +32,12 @@ func (r tipoInvalido) Revisar(b *boveda.Boveda) []Aviso {
 			valor = fmt.Sprint(bruto)
 		}
 		if strings.TrimSpace(valor) == "" {
-			avisos = append(avisos, Aviso{r.ID(), n.Ruta, lineaTipo(n), "falta la propiedad tipo"})
+			avisos = append(avisos, Aviso{r.ID(), n.Ruta, lineaPropiedad(n, "tipo"), "falta la propiedad tipo"})
 			continue
 		}
-		conocido := false
-		for _, t := range tiposValidos {
-			if t == valor {
-				conocido = true
-			}
-		}
-		if !conocido {
-			avisos = append(avisos, Aviso{r.ID(), n.Ruta, lineaTipo(n), "tipo desconocido: " + valor})
+		if !slices.Contains(tiposValidos, valor) {
+			avisos = append(avisos, Aviso{r.ID(), n.Ruta, lineaPropiedad(n, "tipo"), "tipo desconocido: " + valor})
 		}
 	}
 	return avisos
-}
-
-// lineaTipo devuelve la línea de la clave tipo: dentro del frontmatter (1 si no se encuentra).
-func lineaTipo(n *boveda.Nota) int {
-	for i := 1; i < n.CuerpoDesde-1 && i < len(n.Lineas); i++ {
-		if strings.HasPrefix(n.Lineas[i], "tipo:") {
-			return i + 1
-		}
-	}
-	return 1
 }

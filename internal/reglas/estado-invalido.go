@@ -2,6 +2,7 @@ package reglas
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/PMolina00/kensa/internal/boveda"
@@ -30,7 +31,7 @@ func (estadoInvalido) Descripcion() string { return "Valor de estado fuera de la
 func (r estadoInvalido) Revisar(b *boveda.Boveda) []Aviso {
 	var avisos []Aviso
 	for _, n := range b.Notas {
-		if strings.HasPrefix(n.Ruta, "08 Sistema/") || strings.HasPrefix(n.Ruta, "10 Fuentes/") {
+		if excluida(n) {
 			continue
 		}
 		tipo, _ := n.Frontmatter["tipo"].(string)
@@ -46,27 +47,11 @@ func (r estadoInvalido) Revisar(b *boveda.Boveda) []Aviso {
 		if strings.TrimSpace(valor) == "" {
 			continue
 		}
-		permitido := false
-		for _, e := range lista {
-			if e == valor {
-				permitido = true
-			}
-		}
-		if permitido {
+		if slices.Contains(lista, valor) {
 			continue
 		}
 		msg := fmt.Sprintf("estado no permitido para %s: %s (permitidos: %s)", tipo, valor, strings.Join(lista, ", "))
-		avisos = append(avisos, Aviso{r.ID(), n.Ruta, lineaEstado(n), msg})
+		avisos = append(avisos, Aviso{r.ID(), n.Ruta, lineaPropiedad(n, "estado"), msg})
 	}
 	return avisos
-}
-
-// lineaEstado devuelve la línea de la clave estado: dentro del frontmatter (1 si no se encuentra).
-func lineaEstado(n *boveda.Nota) int {
-	for i := 1; i < n.CuerpoDesde-1 && i < len(n.Lineas); i++ {
-		if strings.HasPrefix(n.Lineas[i], "estado:") {
-			return i + 1
-		}
-	}
-	return 1
 }

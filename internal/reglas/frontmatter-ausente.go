@@ -1,10 +1,6 @@
 package reglas
 
-import (
-	"strings"
-
-	"github.com/PMolina00/kensa/internal/boveda"
-)
+import "github.com/PMolina00/kensa/internal/boveda"
 
 type frontmatterAusente struct{}
 
@@ -19,7 +15,7 @@ func (frontmatterAusente) Descripcion() string {
 func (r frontmatterAusente) Revisar(b *boveda.Boveda) []Aviso {
 	var avisos []Aviso
 	for _, n := range b.Notas {
-		if strings.HasPrefix(n.Ruta, "08 Sistema/") || strings.HasPrefix(n.Ruta, "10 Fuentes/") {
+		if excluida(n) {
 			continue
 		}
 		switch {

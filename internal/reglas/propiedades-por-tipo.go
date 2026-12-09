@@ -2,7 +2,6 @@ package reglas
 
 import (
 	"sort"
-	"strings"
 
 	"github.com/PMolina00/kensa/internal/boveda"
 )
@@ -38,7 +37,7 @@ func (propiedadesPorTipo) Descripcion() string {
 func (r propiedadesPorTipo) Revisar(b *boveda.Boveda) []Aviso {
 	var avisos []Aviso
 	for _, n := range b.Notas {
-		if strings.HasPrefix(n.Ruta, "08 Sistema/") || strings.HasPrefix(n.Ruta, "10 Fuentes/") {
+		if excluida(n) {
 			continue
 		}
 		tipo, _ := n.Frontmatter["tipo"].(string)
