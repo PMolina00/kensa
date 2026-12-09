@@ -1,4 +1,0 @@
----
-titulo: Ejemplo
----
-Cuerpo.

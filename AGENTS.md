@@ -4,11 +4,11 @@ Instructions for AI coding agents (Claude Code, Codex, Cursor, Copilot agent, Ai
 
 ## Read this first
 
-[`CONTRIBUTING.md`](CONTRIBUTING.md) and [`docs/reglas.md`](docs/reglas.md) are mandatory. If a request conflicts with them, stop and ask the human.
+[`CONTRIBUTING.md`](CONTRIBUTING.md) and [`docs/writing-rules.md`](docs/writing-rules.md) are mandatory. If a request conflicts with them, stop and ask the human.
 
 ## Project in one paragraph
 
-kensa is a read-only Go CLI that validates an Obsidian vault (frontmatter, wikilinks, orphan notes, names, dates) with 11 independent rules. Standard library plus `gopkg.in/yaml.v3`. Layout: `cmd/kensa` (CLI), `internal/boveda` (vault loading), `internal/reglas` (one file per rule, self-registering), `internal/informe` (text/JSON output). Read `docs/arquitectura.md` before changing anything.
+kensa is a read-only Go CLI that validates an Obsidian vault (frontmatter, wikilinks, orphan notes, names, dates) with 11 independent rules. Standard library plus `gopkg.in/yaml.v3`. Layout: `cmd/kensa` (CLI), `internal/boveda` (vault loading), `internal/reglas` (one file per rule, self-registering), `internal/informe` (text/JSON output). Read `docs/architecture.md` before changing anything.
 
 ## Commands to run before declaring a task done
 

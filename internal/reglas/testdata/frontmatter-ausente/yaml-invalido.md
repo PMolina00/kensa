@@ -1,4 +1,0 @@
----
-titulo: [sin cerrar
----
-Cuerpo.

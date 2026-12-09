@@ -2,8 +2,10 @@ package main
 
 import (
 	"bytes"
+	"encoding/json"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 )
@@ -14,37 +16,54 @@ func correr(args ...string) (int, string, string) {
 	return c, out.String(), errw.String()
 }
 
-// bovedaCarpetas crea una bóveda con una nota vacía en cada ruta dada.
-func bovedaCarpetas(t *testing.T, rutas ...string) string {
+// tempVault writes notes (slash-separated path -> content) into a temporary
+// directory and returns its path.
+func tempVault(t *testing.T, notas map[string]string) string {
 	t.Helper()
 	dir := t.TempDir()
-	for _, rel := range rutas {
+	for rel, contenido := range notas {
 		p := filepath.Join(dir, filepath.FromSlash(rel))
 		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
 			t.Fatal(err)
 		}
-		if err := os.WriteFile(p, nil, 0o644); err != nil {
+		if err := os.WriteFile(p, []byte(contenido), 0o644); err != nil {
 			t.Fatal(err)
 		}
 	}
 	return dir
 }
 
-func TestFiltroCarpeta(t *testing.T) {
-	dir := bovedaCarpetas(t, "01 Proyectos/a.md", "01 Proyectos/Sub/b.md", "02 Áreas/c.md")
+// emptyNotesVault returns a vault with four empty notes, so nota-vacia
+// reports exactly one warning per note.
+func emptyNotesVault(t *testing.T) string {
+	t.Helper()
+	return tempVault(t, map[string]string{
+		"01 Proyectos/a.md":     "",
+		"01 Proyectos/Sub/b.md": "",
+		"02 Áreas/c.md":         "",
+		"02 Áreas/d.md":         "",
+	})
+}
+
+func TestFolderFilter(t *testing.T) {
+	dir := emptyNotesVault(t)
 	casos := []struct {
 		nombre   string
 		carpetas []string
 		codigo   int
 		avisos   int
+		presente string
 		ausente  string
 	}{
-		{"CA-1 una carpeta", []string{"01 Proyectos"}, 1, 2, "02 Áreas"},
-		{"CA-2 mayúsculas", []string{"01 PROYECTOS"}, 1, 2, "02 Áreas"},
-		{"CA-2 subcarpeta con barra invertida", []string{`01 Proyectos\Sub`}, 1, 1, "01 Proyectos/a.md"},
-		{"CA-3 unión sin duplicados", []string{"01 Proyectos", "01 Proyectos/Sub", "02 Áreas"}, 1, 3, "zzz"},
-		{"CA-4 inexistente", []string{"99 NoExiste"}, 0, 0, ".md"},
-		{"CA-5 sin filtro", nil, 1, 3, "zzz"},
+		{"one folder", []string{"01 Proyectos"}, 1, 2, "01 Proyectos/a.md", "02 Áreas"},
+		{"lower case", []string{"01 proyectos"}, 1, 2, "01 Proyectos/a.md", "02 Áreas"},
+		{"upper case", []string{"01 PROYECTOS"}, 1, 2, "01 Proyectos/a.md", "02 Áreas"},
+		{"subfolder", []string{"01 Proyectos/Sub"}, 1, 1, "01 Proyectos/Sub/b.md", "01 Proyectos/a.md"},
+		{"subfolder with backslash", []string{`01 Proyectos\Sub`}, 1, 1, "01 Proyectos/Sub/b.md", "01 Proyectos/a.md"},
+		{"union", []string{"01 Proyectos", "02 Áreas"}, 1, 4, "02 Áreas/d.md", "zzz"},
+		{"overlapping prefixes", []string{"01 Proyectos", "01 Proyectos/Sub"}, 1, 2, "01 Proyectos/Sub/b.md", "02 Áreas"},
+		{"missing folder", []string{"99 NoExiste"}, 0, 0, "", ".md"},
+		{"no filter", nil, 1, 4, "02 Áreas/c.md", "zzz"},
 	}
 	for _, c := range casos {
 		t.Run(c.nombre, func(t *testing.T) {
@@ -54,52 +73,79 @@ func TestFiltroCarpeta(t *testing.T) {
 			}
 			codigo, out, _ := correr(append(args, dir)...)
 			if codigo != c.codigo {
-				t.Errorf("código = %d, quiero %d", codigo, c.codigo)
+				t.Errorf("exit code = %d, want %d", codigo, c.codigo)
 			}
 			if n := strings.Count(out, "[nota-vacia]"); n != c.avisos {
-				t.Errorf("avisos = %d, quiero %d: %q", n, c.avisos, out)
+				t.Errorf("warnings = %d, want %d: %q", n, c.avisos, out)
 			}
-			if strings.Contains(out, c.ausente) {
-				t.Errorf("la salida no debe contener %q: %q", c.ausente, out)
+			if !strings.Contains(out, c.presente) || strings.Contains(out, c.ausente) {
+				t.Errorf("output should contain %q and not %q: %q", c.presente, c.ausente, out)
 			}
 		})
 	}
 }
 
-func TestResumenCLI(t *testing.T) {
-	dir := bovedaCarpetas(t, "01 Proyectos/a.md", "01 Proyectos/b.md", "02 Áreas/c.md")
+func TestSummaryText(t *testing.T) {
+	dir := emptyNotesVault(t)
 	casos := []struct {
 		nombre string
 		args   []string
 		codigo int
 		salida string
 	}{
-		{"CA-5 mismo código con avisos", []string{"--resumen"}, 1, "nota-vacia"},
-		{"CA-5 mismo código sin avisos", []string{"--resumen", "--carpeta", "99"}, 0, "0"},
-		{"CA-8 regla", []string{"--resumen", "--regla", "nota-vacia"}, 1, "3"},
-		{"CA-9 carpeta", []string{"--resumen", "--regla", "nota-vacia", "--carpeta", "01 Proyectos", "--formato", "json"}, 1, `"total": 2`},
-		{"CA-7 json", []string{"--resumen", "--formato", "json"}, 1, `"reglas"`},
+		{"all rules", []string{"--resumen"}, 1, "nota-vacia"},
+		{"one rule", []string{"--resumen", "--regla", "nota-vacia"}, 1, "4"},
+		{"no warnings", []string{"--resumen", "--carpeta", "99"}, 0, "0"},
 	}
 	for _, c := range casos {
 		t.Run(c.nombre, func(t *testing.T) {
 			codigo, out, _ := correr(append(c.args, dir)...)
 			if codigo != c.codigo {
-				t.Errorf("código = %d, quiero %d", codigo, c.codigo)
+				t.Errorf("exit code = %d, want %d", codigo, c.codigo)
 			}
 			if !strings.Contains(out, c.salida) || strings.Contains(out, ".md") {
-				t.Errorf("salida inesperada: %q", out)
+				t.Errorf("unexpected output: %q", out)
 			}
 		})
 	}
 }
 
-func TestCodigosDeSalida(t *testing.T) {
-	limpia := t.TempDir()
-	for nombre, otra := range map[string]string{"a.md": "b", "b.md": "a"} {
-		if err := os.WriteFile(filepath.Join(limpia, nombre), []byte("texto [["+otra+"]]\n"), 0o644); err != nil {
-			t.Fatal(err)
-		}
+func TestSummaryJSON(t *testing.T) {
+	dir := emptyNotesVault(t)
+	casos := []struct {
+		nombre string
+		args   []string
+		want   map[string]any
+	}{
+		{"one rule", []string{"--regla", "nota-vacia"},
+			map[string]any{"reglas": map[string]any{"nota-vacia": 4.0}, "total": 4.0}},
+		// The summary for a folder counts the same warnings the list shows.
+		{"one folder", []string{"--regla", "nota-vacia", "--carpeta", "01 Proyectos"},
+			map[string]any{"reglas": map[string]any{"nota-vacia": 2.0}, "total": 2.0}},
 	}
+	for _, c := range casos {
+		t.Run(c.nombre, func(t *testing.T) {
+			args := append([]string{"--resumen", "--formato", "json"}, c.args...)
+			codigo, out, _ := correr(append(args, dir)...)
+			if codigo != 1 {
+				t.Errorf("exit code = %d, want 1", codigo)
+			}
+			var got map[string]any
+			if err := json.Unmarshal([]byte(out), &got); err != nil {
+				t.Fatalf("invalid JSON %q: %v", out, err)
+			}
+			if !reflect.DeepEqual(got, c.want) {
+				t.Errorf("JSON = %v, want %v", got, c.want)
+			}
+		})
+	}
+}
+
+func TestExitCodes(t *testing.T) {
+	limpia := tempVault(t, map[string]string{
+		"a.md": "texto [[b]]\n",
+		"b.md": "texto [[a]]\n",
+	})
 	minima := filepath.Join("testdata", "boveda-minima")
 	casos := []struct {
 		nombre string
@@ -107,24 +153,25 @@ func TestCodigosDeSalida(t *testing.T) {
 		codigo int
 		salida string
 	}{
-		// Con --regla para que el caso no dependa de las reglas que se vayan añadiendo.
-		{"sin avisos", []string{"--regla", "nota-vacia", limpia}, 0, "Total: 0 avisos"},
-		{"con avisos", []string{minima}, 1, "vacia.md:1: [nota-vacia]"},
-		{"regla elegida", []string{"--regla", "nota-vacia", minima}, 1, "Total: 1 avisos"},
+		// --regla keeps the case independent of the rules added over time.
+		{"no warnings", []string{"--regla", "nota-vacia", limpia}, 0, "Total: 0 warnings"},
+		{"warnings", []string{minima}, 1, "vacia.md:1: [nota-vacia]"},
+		{"selected rule", []string{"--regla", "nota-vacia", minima}, 1, "Total: 1 warnings"},
 		{"json", []string{"--formato", "json", minima}, 1, `"regla": "nota-vacia"`},
-		{"regla desconocida", []string{"--regla", "zzz", minima}, 2, ""},
-		{"formato invalido", []string{"--formato", "xml", minima}, 2, ""},
-		{"sin ruta", nil, 2, ""},
-		{"ruta inexistente", []string{filepath.Join(limpia, "no")}, 2, ""},
+		{"summary json, all rules", []string{"--resumen", "--formato", "json", minima}, 1, `"reglas"`},
+		{"unknown rule", []string{"--regla", "zzz", minima}, 2, ""},
+		{"invalid format", []string{"--formato", "xml", minima}, 2, ""},
+		{"no path", nil, 2, ""},
+		{"missing path", []string{filepath.Join(limpia, "no")}, 2, ""},
 	}
 	for _, c := range casos {
 		t.Run(c.nombre, func(t *testing.T) {
 			codigo, out, _ := correr(c.args...)
 			if codigo != c.codigo {
-				t.Errorf("código = %d, quiero %d", codigo, c.codigo)
+				t.Errorf("exit code = %d, want %d", codigo, c.codigo)
 			}
 			if !strings.Contains(out, c.salida) {
-				t.Errorf("salida %q no contiene %q", out, c.salida)
+				t.Errorf("output %q does not contain %q", out, c.salida)
 			}
 		})
 	}

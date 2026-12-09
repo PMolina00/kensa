@@ -17,11 +17,11 @@ func init() { Registrar(notaHuerfana{}) }
 func (notaHuerfana) ID() string { return "nota-huerfana" }
 
 func (notaHuerfana) Descripcion() string {
-	return "Nota sin enlaces salientes a notas existentes y sin enlaces entrantes"
+	return "Note with no links to existing notes and no incoming links"
 }
 
 func (r notaHuerfana) Revisar(b *boveda.Boveda) []Aviso {
-	// conectada contiene las notas con algún saliente válido o algún entrante.
+	// conectada marks notes with a valid outgoing link or any incoming link.
 	conectada := map[*boveda.Nota]bool{}
 	for _, n := range b.Notas {
 		for _, e := range n.Enlaces {
@@ -39,7 +39,7 @@ func (r notaHuerfana) Revisar(b *boveda.Boveda) []Aviso {
 		if conectada[n] || exentaHuerfana(n) {
 			continue
 		}
-		avisos = append(avisos, Aviso{r.ID(), n.Ruta, 1, "nota huérfana: no enlaza a ninguna nota ni recibe enlaces"})
+		avisos = append(avisos, Aviso{r.ID(), n.Ruta, 1, "orphan note: links to no existing note and has no incoming links"})
 	}
 	return avisos
 }

@@ -14,7 +14,7 @@ func init() { Registrar(nombreDuplicado{}) }
 func (nombreDuplicado) ID() string { return "nombre-duplicado" }
 
 func (nombreDuplicado) Descripcion() string {
-	return "Notas con el mismo nombre en carpetas distintas"
+	return "Notes sharing a name in different folders"
 }
 
 func (r nombreDuplicado) Revisar(b *boveda.Boveda) []Aviso {
@@ -36,7 +36,7 @@ func (r nombreDuplicado) Revisar(b *boveda.Boveda) []Aviso {
 			}
 		}
 		sort.Strings(otras)
-		avisos = append(avisos, Aviso{r.ID(), n.Ruta, 1, "nombre repetido en: " + strings.Join(otras, ", ")})
+		avisos = append(avisos, Aviso{r.ID(), n.Ruta, 1, "name also used by: " + strings.Join(otras, ", ")})
 	}
 	sort.SliceStable(avisos, func(i, j int) bool { return avisos[i].Ruta < avisos[j].Ruta })
 	return avisos

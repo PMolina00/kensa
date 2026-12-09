@@ -1,2 +1,0 @@
-# Bien
-![[foto.png]]

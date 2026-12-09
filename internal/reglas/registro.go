@@ -1,5 +1,5 @@
-// Paquete reglas define el contrato de las reglas y su registro. Cada regla
-// vive en su propio archivo y se registra sola desde init().
+// Package reglas defines the rule contract and the rule registry. Each rule
+// lives in its own file and registers itself from init().
 package reglas
 
 import (
@@ -9,15 +9,15 @@ import (
 	"github.com/PMolina00/kensa/internal/boveda"
 )
 
-// Aviso es un hallazgo de una regla sobre una nota.
+// Aviso is a warning reported by a rule about a note.
 type Aviso struct {
 	Regla   string `json:"regla"`
 	Ruta    string `json:"ruta"`
-	Linea   int    `json:"linea"` // 1 si el aviso afecta a toda la nota
+	Linea   int    `json:"linea"` // 1 when the warning applies to the whole note
 	Mensaje string `json:"mensaje"`
 }
 
-// Regla revisa la bóveda completa y devuelve sus avisos.
+// Regla checks the whole vault and returns its warnings.
 type Regla interface {
 	ID() string
 	Descripcion() string
@@ -26,16 +26,16 @@ type Regla interface {
 
 var registro = map[string]Regla{}
 
-// Registrar añade una regla; debe llamarse desde init(). Entra en pánico si el
-// id ya existe.
+// Registrar adds a rule; call it from init(). It panics if the id is already
+// registered.
 func Registrar(r Regla) {
 	if _, ok := registro[r.ID()]; ok {
-		panic(fmt.Sprintf("reglas: id repetido %q", r.ID()))
+		panic(fmt.Sprintf("reglas: duplicate rule id %q", r.ID()))
 	}
 	registro[r.ID()] = r
 }
 
-// Todas devuelve las reglas registradas ordenadas por id.
+// Todas returns the registered rules sorted by id.
 func Todas() []Regla {
 	out := make([]Regla, 0, len(registro))
 	for _, r := range registro {

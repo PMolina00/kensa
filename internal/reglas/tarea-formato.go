@@ -7,20 +7,20 @@ import (
 	"github.com/PMolina00/kensa/internal/boveda"
 )
 
-// tarea-formato revisa las tareas del cuerpo: fecha 📅 válida y texto.
 type tareaFormato struct{}
 
 func init() { Registrar(tareaFormato{}) }
 
 func (tareaFormato) ID() string { return "tarea-formato" }
 
-func (tareaFormato) Descripcion() string { return "Tareas sin fecha, con fecha no válida o sin texto" }
+func (tareaFormato) Descripcion() string {
+	return "Tasks without a date, with an invalid date, or without text"
+}
 
 func (r tareaFormato) Revisar(b *boveda.Boveda) []Aviso {
 	var avisos []Aviso
 	for _, n := range b.Notas {
-		if strings.HasPrefix(n.Ruta, "07 Archivo/") || strings.HasPrefix(n.Ruta, "08 Sistema/") ||
-			strings.HasPrefix(n.Ruta, "10 Fuentes/") {
+		if strings.HasPrefix(n.Ruta, "07 Archivo/") || excluida(n) {
 			continue
 		}
 		enCodigo := false
@@ -45,7 +45,8 @@ func (r tareaFormato) Revisar(b *boveda.Boveda) []Aviso {
 	return avisos
 }
 
-// revisarTarea devuelve los mensajes de una tarea (sin su marcador).
+// revisarTarea returns the warnings for one task, given its text without the
+// checkbox marker.
 func revisarTarea(resto string, pendiente bool) []string {
 	var msgs []string
 	var texto strings.Builder
@@ -66,14 +67,14 @@ func revisarTarea(resto string, pendiente bool) []string {
 		}
 		fechas++
 		if _, err := time.Parse("2006-01-02", valor); err != nil {
-			msgs = append(msgs, "fecha de tarea no válida: "+valor)
+			msgs = append(msgs, "invalid task date: "+valor)
 		}
 	}
 	if pendiente && fechas == 0 {
-		msgs = append(msgs, "tarea sin fecha")
+		msgs = append(msgs, "task has no due date")
 	}
 	if pendiente && strings.TrimSpace(texto.String()) == "" {
-		msgs = append(msgs, "tarea sin texto")
+		msgs = append(msgs, "task has no text")
 	}
 	return msgs
 }

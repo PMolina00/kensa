@@ -1,6 +1,0 @@
----
-creada:
-fecha: ""
-inicio:
----
-Cuerpo.

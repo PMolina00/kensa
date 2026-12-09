@@ -1,4 +1,0 @@
----
-tipo: diaria
----
-# Hoy

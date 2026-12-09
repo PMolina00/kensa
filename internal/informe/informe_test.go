@@ -18,22 +18,22 @@ func ejemplo() []reglas.Aviso {
 	}
 }
 
-func TestTextoOrdenadoConTotal(t *testing.T) {
+func TestTextoSortedWithTotal(t *testing.T) {
 	var buf bytes.Buffer
 	if err := Texto(&buf, ejemplo()); err != nil {
 		t.Fatal(err)
 	}
-	want := "a.md:2: [c] m1\na.md:5: [a] m0\na.md:5: [b] m2\nz.md:1: [b] m3\nTotal: 4 avisos\n"
+	want := "a.md:2: [c] m1\na.md:5: [a] m0\na.md:5: [b] m2\nz.md:1: [b] m3\nTotal: 4 warnings\n"
 	if buf.String() != want {
-		t.Errorf("salida:\n%s\nquiero:\n%s", buf.String(), want)
+		t.Errorf("output:\n%s\nwant:\n%s", buf.String(), want)
 	}
 }
 
-func TestTextoSinAvisos(t *testing.T) {
+func TestTextoNoWarnings(t *testing.T) {
 	var buf bytes.Buffer
 	_ = Texto(&buf, nil)
-	if buf.String() != "Total: 0 avisos\n" {
-		t.Errorf("salida = %q", buf.String())
+	if buf.String() != "Total: 0 warnings\n" {
+		t.Errorf("output = %q", buf.String())
 	}
 }
 
@@ -50,8 +50,8 @@ func TestResumenTexto(t *testing.T) {
 		avisos []reglas.Aviso
 		want   string
 	}{
-		{avisosDeReglas("b", "c", "a", "b", "a", "b", "a"), "a 3\nb 3\nc 1\nTotal: 7 avisos\n"},
-		{nil, "Total: 0 avisos\n"},
+		{avisosDeReglas("b", "c", "a", "b", "a", "b", "a"), "a 3\nb 3\nc 1\nTotal: 7 warnings\n"},
+		{nil, "Total: 0 warnings\n"},
 	}
 	for _, c := range casos {
 		var buf bytes.Buffer
@@ -59,7 +59,7 @@ func TestResumenTexto(t *testing.T) {
 			t.Fatal(err)
 		}
 		if buf.String() != c.want {
-			t.Errorf("salida = %q, quiero %q", buf.String(), c.want)
+			t.Errorf("output = %q, want %q", buf.String(), c.want)
 		}
 	}
 }
@@ -83,7 +83,7 @@ func TestResumenJSON(t *testing.T) {
 			t.Fatal(err)
 		}
 		if !reflect.DeepEqual(got, c.want) {
-			t.Errorf("JSON = %s, quiero %v", buf.String(), c.want)
+			t.Errorf("JSON = %s, want %v", buf.String(), c.want)
 		}
 	}
 }
@@ -98,11 +98,11 @@ func TestJSON(t *testing.T) {
 		t.Fatal(err)
 	}
 	if len(got) != 4 || !reflect.DeepEqual(got[0], reglas.Aviso{Regla: "c", Ruta: "a.md", Linea: 2, Mensaje: "m1"}) {
-		t.Errorf("JSON inesperado: %s", buf.String())
+		t.Errorf("unexpected JSON: %s", buf.String())
 	}
 	buf.Reset()
 	_ = JSON(&buf, nil)
 	if buf.String() != "[]\n" {
-		t.Errorf("sin avisos = %q, quiero []", buf.String())
+		t.Errorf("no warnings = %q, want []", buf.String())
 	}
 }

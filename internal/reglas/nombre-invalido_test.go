@@ -7,38 +7,59 @@ import (
 	"github.com/PMolina00/kensa/internal/boveda"
 )
 
-func revisarNombre(ruta, nombre string) []Aviso {
-	b := &boveda.Boveda{Notas: []*boveda.Nota{{Ruta: ruta, Nombre: nombre}}}
-	return nombreInvalido{}.Revisar(b)
+// revisarNombre runs nombre-invalido over an in-memory vault holding a single
+// note. Building the vault in memory keeps names with characters that some
+// file systems reject.
+func revisarNombre(t *testing.T, ruta, nombre string) []Aviso {
+	t.Helper()
+	n := &boveda.Nota{Ruta: ruta, Nombre: nombre, CuerpoDesde: 1}
+	b := &boveda.Boveda{
+		Notas:  []*boveda.Nota{n},
+		Indice: map[string][]*boveda.Nota{nombre: {n}},
+	}
+	return runRule(t, "nombre-invalido", b)
 }
 
-func TestNombreInvalidoAvisos(t *testing.T) {
-	casos := []struct{ ruta, nombre, msg string }{
-		{`a\b.md`, `a\b`, `nombre con carácter no permitido: \`},
-		{"a:b.md", "a:b", "nombre con carácter no permitido: :"},
-		{"a*b.md", "a*b", "nombre con carácter no permitido: *"},
-		{"a?b.md", "a?b", "nombre con carácter no permitido: ?"},
-		{`a"b.md`, `a"b`, `nombre con carácter no permitido: "`},
-		{"a<b.md", "a<b", "nombre con carácter no permitido: <"},
-		{"a>b.md", "a>b", "nombre con carácter no permitido: >"},
-		{"a|b.md", "a|b", "nombre con carácter no permitido: |"},
-		{"a:b?c.md", "a:b?c", "nombre con carácter no permitido: :"},
-		{"idea..md", "idea.", "el nombre empieza o termina por espacio o punto"},
-		{" idea.md", " idea", "el nombre empieza o termina por espacio o punto"},
-		{"08 Sistema/idea..md", "idea.", "el nombre empieza o termina por espacio o punto"},
-		{"10 Fuentes/a:b.md", "a:b", "nombre con carácter no permitido: :"},
+func TestNombreInvalido(t *testing.T) {
+	const (
+		msgEdge = "name starts or ends with a space or a dot"
+		msgChar = "name contains a forbidden character: "
+	)
+	casos := []struct {
+		caso   string
+		ruta   string
+		nombre string
+		msg    string
+	}{
+		{"backslash", `a\b.md`, `a\b`, msgChar + `\`},
+		{"colon", "a:b.md", "a:b", msgChar + ":"},
+		{"asterisk", "a*b.md", "a*b", msgChar + "*"},
+		{"question mark", "a?b.md", "a?b", msgChar + "?"},
+		{"double quote", `a"b.md`, `a"b`, msgChar + `"`},
+		{"less than", "a<b.md", "a<b", msgChar + "<"},
+		{"greater than", "a>b.md", "a>b", msgChar + ">"},
+		{"pipe", "a|b.md", "a|b", msgChar + "|"},
+		{"two forbidden, first reported", "a:b?c.md", "a:b?c", msgChar + ":"},
+		{"forbidden and trailing dot", "a:b..md", "a:b.", msgChar + ":"},
+		{"trailing dot", "idea..md", "idea.", msgEdge},
+		{"leading space", " idea.md", " idea", msgEdge},
+		{"trailing space", "idea .md", "idea ", msgEdge},
+		{"leading dot", ".idea.md", ".idea", msgEdge},
+		{"under 08 Sistema", "08 Sistema/idea..md", "idea.", msgEdge},
+		{"under 10 Fuentes", "10 Fuentes/a:b.md", "a:b", msgChar + ":"},
 	}
 	for _, c := range casos {
-		want := []Aviso{{"nombre-invalido", c.ruta, 1, c.msg}}
-		if got := revisarNombre(c.ruta, c.nombre); !reflect.DeepEqual(got, want) {
-			t.Errorf("%q: avisos = %+v\nquiero  %+v", c.nombre, got, want)
-		}
+		t.Run(c.caso, func(t *testing.T) {
+			got := revisarNombre(t, c.ruta, c.nombre)
+			want := []Aviso{{"nombre-invalido", c.ruta, 1, c.msg}}
+			if !reflect.DeepEqual(got, want) {
+				t.Errorf("warnings = %+v\nwant       %+v", got, want)
+			}
+		})
 	}
 }
 
-func TestNombreInvalidoNormal(t *testing.T) {
+func TestNombreInvalidoValidName(t *testing.T) {
 	nombre := "Reunión de año-nuevo con José"
-	if got := revisarNombre(nombre+".md", nombre); len(got) != 0 {
-		t.Errorf("avisos = %+v\nquiero ninguno", got)
-	}
+	checkAvisos(t, revisarNombre(t, nombre+".md", nombre), nil)
 }
