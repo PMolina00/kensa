@@ -20,7 +20,7 @@ CI also runs `govulncheck`, `gitleaks` and a DCO check. A PR that fails any of t
 
 ## Code rules
 
-- Read `docs/arquitectura.md` and `docs/reglas.md`. A new rule is three new files (`internal/reglas/<id>.go`, `<id>_test.go`, `testdata/<id>/`) and touches no existing file.
+- Read [`docs/architecture.md`](docs/architecture.md) and [`docs/writing-rules.md`](docs/writing-rules.md). A new rule is three new files (`internal/reglas/<id>.go`, `<id>_test.go`, `testdata/<id>/`) and touches no existing file.
 - Rules are deterministic, read-only and keep no global state beyond the registry.
 - New logic ships with tests; every bug fix has a regression test that fails before the fix. Tests are never deleted, skipped or weakened to get CI green.
 - Fixtures must be fictitious. Never commit content from a real vault, secrets, host names or personal data.
