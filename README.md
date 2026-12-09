@@ -2,13 +2,11 @@
 
 [Leer en español](README.es.md)
 
-A **read-only** command-line tool that checks an Obsidian vault (a folder of `.md` notes with YAML frontmatter and `[[wikilinks]]`) and lists warnings. It never modifies the vault.
+A **read-only** command-line linter for an Obsidian vault (a folder of `.md` notes with YAML frontmatter and `[[wikilinks]]`). It lists warnings about frontmatter, broken links, orphan notes, note names, duplicate names, dates and tasks, and never modifies the vault.
 
-It ships 11 rules covering frontmatter, broken links, orphan notes, note names, duplicate names and date formats. Warning messages are in Spanish.
+![kensa running against the demo vault](docs/demo.gif)
 
-> kensa validates a specific vault convention (note types such as `proyecto`, `tarea`, `diaria`, required properties per type, the `08 Sistema` and `10 Fuentes` folders for templates and sources). See [`docs/convenciones-boveda.md`](docs/convenciones-boveda.md). If your vault is organized differently, some rules will not fit as they are.
-
-It started as a test bed for an agent orchestrator (the stories in [`docs/historias.md`](docs/historias.md) were work orders for it).
+> **kensa checks one specific vault layout: its author's.** Folder names (`08 Sistema`, `10 Fuentes`, ...), note types (`tipo: proyecto`, `tarea`, `diaria`, ...), required properties per type and allowed `estado` values are hard-coded, and they are in Spanish because that vault is. All of them are listed in [`docs/vault-conventions.md`](docs/vault-conventions.md). On a vault organized differently, several rules will report warnings that do not apply to you; `--regla` runs only the rules you choose. Warning messages are in English.
 
 ## Install
 
@@ -21,21 +19,42 @@ go install github.com/PMolina00/kensa/cmd/kensa@latest
 Or build from a clone:
 
 ```
+git clone https://github.com/PMolina00/kensa.git
+cd kensa
 CGO_ENABLED=0 go build -o kensa ./cmd/kensa
 ```
 
 ## Usage
 
+Try it on the demo vault in this repository:
+
 ```
-kensa [--formato texto|json] [--regla id[,id...]] [--carpeta prefijo]... [--resumen] <vault-path>
+kensa examples/vault
 ```
 
-- `--formato`: `texto` (default) or `json`.
+```
+00 Inbox/rain barrels.md:1: [frontmatter-ausente] note has no frontmatter
+01 Proyectos/Community garden.md:7: [fecha-formato] fecha_limite: invalid date: 2026-13-01
+01 Proyectos/Community garden.md:12: [enlace-roto] link to missing note: Watering plan
+01 Proyectos/Community garden.md:14: [tarea-formato] task has no due date
+01 Proyectos/Water the tomatoes.md:1: [propiedades-por-tipo] missing property fecha_limite (tipo tarea)
+01 Proyectos/Water the tomatoes.md:3: [estado-invalido] estado not allowed for tarea: terminada (allowed: pendiente, en-curso, hecha)
+03 Conocimiento/Loose thoughts.md:1: [nota-huerfana] orphan note: links to no existing note and has no incoming links
+Total: 7 warnings
+```
+
+Full syntax (flag names and values are Spanish and stable):
+
+```
+kensa [--formato texto|json] [--regla id[,id...]] [--carpeta prefix]... [--resumen] <vault-path>
+```
+
+- `--formato`: output format, `texto` (text, default) or `json`.
 - `--regla`: only run the given rule ids (default: all).
 - `--carpeta`: repeatable. Keeps only warnings whose path starts with one of the prefixes (literal, case-insensitive, `/` as separator; several flags are a union). A prefix that does not exist yields no warnings. Write `01 Proyectos/` with the trailing slash to match that exact folder.
-- `--resumen`: replaces the list with a table of warning totals per rule; with `--formato json` the output is `{"reglas": {"<id>": n}, "total": n}`.
+- `--resumen`: prints the number of warnings per rule instead of the list; with `--formato json` the output is `{"reglas": {"<id>": n}, "total": n}`.
 
-Text output is `path:line: [rule] message`, sorted by path, line and rule, followed by `Total: N avisos`. Hidden folders (any name starting with a dot, such as `.obsidian` or `.claude`) are never scanned.
+Text output is `path:line: [rule] message`, sorted by path, line and rule, followed by `Total: N warnings`. JSON output is an array of `{"regla", "ruta", "linea", "mensaje"}` objects (rule, path, line, message). Hidden folders (any name starting with a dot, such as `.obsidian` or `.git`) are never scanned.
 
 ### Exit codes
 
@@ -45,7 +64,7 @@ Text output is `path:line: [rule] message`, sorted by path, line and rule, follo
 | `1` | warnings found |
 | `2` | usage or read error |
 
-## Rules
+### Rules
 
 | Id | Checks |
 |---|---|
@@ -61,17 +80,15 @@ Text output is `path:line: [rule] message`, sorted by path, line and rule, follo
 | `tarea-formato` | tasks without a date, with an invalid date, or without text |
 | `tipo-invalido` | missing `tipo`, or a value that is not a known type |
 
-## Adding a rule
+## Project status
 
-A new rule is three new entries and no existing file modified:
+kensa is small and used on its author's vault: 11 rules and no configuration file. The vault conventions are fixed in code. Bug reports and new rules that fit the existing conventions are welcome.
 
-1. `internal/reglas/<id>.go`: a type implementing `Regla` and an `init()` that calls `Registrar`.
-2. `internal/reglas/<id>_test.go`: a short table using `revisarEjemplo(t, "<id>", "<folder>")`.
-3. `internal/reglas/testdata/<id>/`: a minimal, fictitious example vault with the cases of the test.
+## Contributing
 
-Use `nota-vacia` as a pattern. Read `docs/arquitectura.md` and `docs/reglas.md` first (in Spanish).
+Everything enters through a pull request approved by the owner. Sign off your commits (`git commit -s`, DCO), include tests, and fill in the PR template. See [`CONTRIBUTING.md`](CONTRIBUTING.md), [`SECURITY.md`](SECURITY.md) and the [Code of Conduct](CODE_OF_CONDUCT.md).
 
-## Build and test
+Checks to run before a PR:
 
 ```
 gofmt -l .
@@ -79,9 +96,9 @@ go vet ./...
 go test ./...
 ```
 
-## Contributing
+A new rule is three new entries and no existing file modified: `internal/reglas/<id>.go` (a type implementing `Regla` plus an `init()` that calls `Registrar`), `internal/reglas/<id>_test.go`, and, if needed, `internal/reglas/testdata/<id>/` with a small fictitious vault. Use `nota-vacia` as the pattern and read [`docs/architecture.md`](docs/architecture.md) and [`docs/writing-rules.md`](docs/writing-rules.md) first.
 
-Everything enters through a pull request approved by the owner. Sign off your commits (`git commit -s`, DCO), include tests, and fill in the PR template. See [`CONTRIBUTING.md`](CONTRIBUTING.md), [`SECURITY.md`](SECURITY.md) and the [Code of Conduct](CODE_OF_CONDUCT.md).
+The demo GIF is recorded with [vhs](https://github.com/charmbracelet/vhs) from [`examples/demo.tape`](examples/demo.tape): `go build -o bin/kensa ./cmd/kensa && vhs examples/demo.tape`.
 
 ## AI policy
 

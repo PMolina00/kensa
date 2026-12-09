@@ -6,7 +6,7 @@ estado: borrador
 prioridad: alta
 riesgo: bajo
 tamano: S
-origen: pedido
+origen: idea
 rama: main
 entrega: e1
 consumo_5h: 1
